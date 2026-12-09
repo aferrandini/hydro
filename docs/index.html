@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hydro — Registro de hidratación para iPhone y Apple Watch</title>
+  <meta name="description" content="Hydro es una app nativa y 100% privada para seguir tu hidratación diaria en iOS 17+ y watchOS 10+, con widgets interactivos, Siri, Apple Watch y Salud de Apple.">
+  <style>
+    :root {
+      --bg: #f6f9fc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #007aff;
+      --accent-soft: rgba(0, 122, 255, 0.1);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #08111f;
+        --card: #0f1c30;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #1e293b;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.14);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    .hero {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .hero img {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      box-shadow: 0 12px 28px rgba(0, 122, 255, 0.22);
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 2.1rem;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0 auto 22px;
+      max-width: 560px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-secondary {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+    }
+    .card p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 28px;
+    }
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <img src="./assets/app-icon.png" alt="Hydro App Icon">
+      <h1>Hydro</h1>
+      <p>Seguimiento diario de hidratación para iPhone y Apple Watch. Rápido, inteligente y 100% privado en tu dispositivo.<br><em>Daily hydration tracking for iPhone and Apple Watch. Fast, smart, and 100% on-device.</em></p>
+      <div class="actions">
+        <a class="btn btn-primary" href="./privacy.html">Política de Privacidad / Privacy Policy</a>
+        <a class="btn btn-secondary" href="./support.html">Soporte / Support</a>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Registro en un toque</h2>
+        <p>Recipientes personalizables, entrada rápida, edición retroactiva y deshacer seguro.</p>
+      </div>
+      <div class="card">
+        <h2>Inteligencia local</h2>
+        <p>Ritmo en tiempo real, horas pico y previsión tranquila sin enviar datos a la nube.</p>
+      </div>
+      <div class="card">
+        <h2>Ecosistema Apple</h2>
+        <p>Widgets interactivos, Siri y Atajos, Apple Watch con cola offline y Salud de Apple opcional.</p>
+      </div>
+    </section>
+
+    <footer>
+      <p><a href="./privacy.html">Privacidad / Privacy</a> · <a href="./support.html">Soporte / Support</a> · <a href="https://github.com/aferrandini/hydro">GitHub</a></p>
+    </footer>
+  </div>
+</body>
+</html>

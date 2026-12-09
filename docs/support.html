@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soporte / Support — Hydro</title>
+  <meta name="description" content="Centro de soporte de Hydro para iPhone y Apple Watch: widgets, Siri, Salud de Apple, recordatorios inteligentes y contacto.">
+  <style>
+    :root {
+      --bg: #f6f9fc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #007aff;
+      --accent-soft: rgba(0, 122, 255, 0.1);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #08111f;
+        --card: #0f1c30;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #1e293b;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.14);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand img {
+      width: 52px;
+      height: 52px;
+      border-radius: 13px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+    }
+    .brand span {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    nav a {
+      text-decoration: none;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.04);
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 1.35rem;
+    }
+    h3 {
+      margin-top: 20px;
+      margin-bottom: 6px;
+      font-size: 1.05rem;
+    }
+    p, li {
+      color: var(--muted);
+    }
+    .cta {
+      display: inline-block;
+      margin-top: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 12px;
+    }
+    .lang-jump {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      font-size: 0.92rem;
+    }
+    .lang-jump a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 32px;
+    }
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="./index.html">
+        <img src="./assets/app-icon.png" alt="Hydro App Icon">
+        <div>
+          <h1>Hydro</h1>
+          <span>Soporte / Support</span>
+        </div>
+      </a>
+      <nav>
+        <a href="./index.html">Inicio / Home</a>
+        <a href="./support.html">Soporte / Support</a>
+        <a href="./privacy.html">Privacidad / Privacy</a>
+      </nav>
+    </header>
+
+    <div class="lang-jump">
+      <span>Idioma / Language:</span>
+      <a href="#es">Español</a>
+      <span>·</span>
+      <a href="#en">English</a>
+    </div>
+
+    <section id="es" class="card" lang="es">
+      <h2>Soporte de Hydro</h2>
+      <p>¿Necesitas ayuda con Hydro en iPhone, Widgets, Siri o Apple Watch? Aquí tienes respuestas rápidas y nuestro canal directo de soporte.</p>
+
+      <h3>Preguntas frecuentes</h3>
+      <ul>
+        <li><strong>Sincronización con Salud de Apple:</strong> Actívala en <em>Ajustes → Salud de Apple</em> y concede permisos de lectura y escritura para <em>Agua ingerida</em>.</li>
+        <li><strong>Recordatorios inteligentes:</strong> Configura el modo <em>Inteligente</em> o <em>Manual</em>, días activos y horario (incluidos turnos nocturnos) en <em>Ajustes → Recordatorios</em>.</li>
+        <li><strong>Apple Watch sin conexión:</strong> Los registros añadidos desde el reloj se guardan en cola local y se sincronizan automáticamente al volver a estar cerca del iPhone.</li>
+        <li><strong>Siri y Atajos:</strong> Prueba a decir <em>«Añadir 250 ml de agua en Hydro»</em> o <em>«¿Cuánta agua he bebido en Hydro?»</em>.</li>
+        <li><strong>Borrar datos:</strong> Puedes editar o eliminar tomas individuales tocándolas, o borrar todo el historial en <em>Ajustes → Gestión de datos</em>.</li>
+      </ul>
+
+      <h3>Contacto y reporte de incidencias</h3>
+      <p>Si encuentras un error o quieres sugerir una mejora, abre una incidencia en nuestro repositorio de GitHub:</p>
+      <a class="cta" href="https://github.com/aferrandini/hydro/issues">Abrir incidencia de soporte en GitHub</a>
+    </section>
+
+    <section id="en" class="card" lang="en">
+      <h2>Hydro Support</h2>
+      <p>Need help with Hydro on iPhone, Widgets, Siri, or Apple Watch? Find quick answers below or reach out via GitHub Issues.</p>
+
+      <h3>Frequently Asked Questions</h3>
+      <ul>
+        <li><strong>Apple Health Sync:</strong> Enable it under <em>Settings → Apple Health</em> and grant read/write access for <em>Dietary Water</em>.</li>
+        <li><strong>Smart Adaptive Reminders:</strong> Choose <em>Smart</em> or <em>Manual</em> mode, active weekdays, and daytime or overnight schedules under <em>Settings → Reminders</em>.</li>
+        <li><strong>Offline Apple Watch Logging:</strong> Logs recorded on Apple Watch are queued locally and automatically sync once your iPhone is reachable.</li>
+        <li><strong>Siri &amp; Shortcuts:</strong> Try saying <em>"Log a glass of water in Hydro"</em> or <em>"How much water have I drunk in Hydro?"</em>.</li>
+        <li><strong>Deleting Data:</strong> Tap any entry to edit or delete it, or clear all data under <em>Settings → Data Management</em>.</li>
+      </ul>
+
+      <h3>Contact &amp; Bug Reports</h3>
+      <p>For questions, troubleshooting, or feature requests, please open an issue on GitHub:</p>
+      <a class="cta" href="https://github.com/aferrandini/hydro/issues">Open Support Issue on GitHub</a>
+    </section>
+
+    <footer>
+      <p>Hydro · <a href="./privacy.html">Política de Privacidad / Privacy Policy</a> · <a href="https://github.com/aferrandini/hydro">GitHub</a></p>
+    </footer>
+  </div>
+</body>
+</html>

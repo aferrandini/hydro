@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# Xcode & SwiftPM
+.build/
+.swiftpm/
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+
+# Accidental local init folder
+.-/

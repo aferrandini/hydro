@@ -1,0 +1,10 @@
+"Log a glass of water in ${applicationName}" = "Añadir un vaso de agua en ${applicationName}";
+"Add 250 ml of water in ${applicationName}" = "Añadir 250 ml de agua en ${applicationName}";
+"Log a bottle of water in ${applicationName}" = "Registrar una botella en ${applicationName}";
+"Add 500 ml of water in ${applicationName}" = "Registrar 500 ml de agua en ${applicationName}";
+"Log custom water in ${applicationName}" = "Registrar una cantidad personalizada en ${applicationName}";
+"Add water amount in ${applicationName}" = "Añadir cantidad de agua en ${applicationName}";
+"Check my hydration progress in ${applicationName}" = "Consultar consumo diario en ${applicationName}";
+"How much water have I drunk in ${applicationName}" = "¿Cuánta agua he bebido en ${applicationName}?";
+"Check remaining water in ${applicationName}" = "Consultar cantidad pendiente en ${applicationName}";
+"How much water is left in ${applicationName}" = "¿Cuánta agua me queda en ${applicationName}?";
