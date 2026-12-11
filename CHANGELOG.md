@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+---
+
+## [1.1.0] - 2026-12-11
+
+### Added
+- **Animated Launch Splash Screen (`Hydro/Views/SplashScreenView.swift`, `Hydro/HydroApp.swift`)**:
+  - Added `SplashScreenView` featuring a falling water droplet, concentric expanding water ripples, dual-layer filling liquid wave animation inside the Hydro emblem, localized brand typography, tap-to-skip support, `accessibilityReduceMotion` support, and seamless transition into `MainTabView`.
+
+### Changed
+- **Motion-Reactive Liquid Progress Ring (`Hydro/Components/ProgressRingView.swift`, `Hydro/Components/WaterMotionController.swift`)**:
+  - Upgraded `ProgressRingView` with a dual-layer animated water simulation (`LiquidWaterFillView`) inside the central ring whose fill level rises with daily hydration progress (`clampedProgress`), displays animated wave crests and rising micro-bubbles, and preserves center typography legibility in Light and Dark Mode via a soft radial scrim.
+  - Added `WaterMotionPhysics` and `WaterMotionObserver` using `CoreMotion` (`CMMotionManager`) on iOS to tilt the water level with gravity orientation (including interface orientation mapping, upright/flat deadzone stabilization, and smooth damping) and drive gentle damped-spring sloshing and wave agitation from device movement while filtering subtle hand micro-tremors, respecting `accessibilityReduceMotion` and scene lifecycle.
+- **Motion Physics Unit Tests (`HydroTests/WaterMotionPhysicsTests.swift`)**:
+  - Added unit tests covering upright gravity, left/right tilting, flat-table relaxation, movement slosh excitation/decay, micro-tremor deadzone filtering, phase monotonicity during decay, and interface orientation vector mapping.
+
+### Fixed
+- **Liquid Wave Phase Spike on Motion Decay (`Hydro/Components/ProgressRingView.swift`, `Hydro/Components/WaterMotionController.swift`)**:
+  - Replaced `timeIntervalSinceReferenceDate * (baseSpeed + k * waveEnergy)` phase modulation (which caused rapid phase acceleration whenever `waveEnergy` changed or decayed at rest) with constant-speed elapsed-time base ripples plus incremental `dt`-integrated `agitationPhase` in `WaterMotionPhysics`.
+
+---
+
 ## [2.0.0] - 2026-12-09 (Hydro 2.0 Release — Phase 7 Final QA)
 
 ### Summary

@@ -14,6 +14,7 @@ struct HydroApp: App {
     private let sharedModelContainer: ModelContainer
     @StateObject private var hydrationService: HydrationService
     @StateObject private var reminderManager = ReminderNotificationManager.shared
+    @State private var showingSplashScreen = true
 
     init() {
         HydroWidgetStore.migrateSharedPreferencesIfNeeded()
@@ -37,10 +38,20 @@ struct HydroApp: App {
 
     var body: some Scene {
         WindowGroup {
-            MainTabView()
-                .environmentObject(hydrationService)
-                .environmentObject(reminderManager)
-                .defaultAppStorage(HydroWidgetStore.sharedDefaults())
+            ZStack {
+                MainTabView()
+                    .environmentObject(hydrationService)
+                    .environmentObject(reminderManager)
+                    .defaultAppStorage(HydroWidgetStore.sharedDefaults())
+
+                if showingSplashScreen {
+                    SplashScreenView {
+                        showingSplashScreen = false
+                    }
+                    .zIndex(1)
+                    .transition(.opacity)
+                }
+            }
         }
         .modelContainer(sharedModelContainer)
         #if os(iOS) && canImport(BackgroundTasks)
