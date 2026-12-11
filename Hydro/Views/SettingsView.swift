@@ -356,7 +356,7 @@ struct SettingsView: View {
 
     private var intelligenceSection: some View {
         Section {
-            Toggle(isOn: $smartInsightsEnabled) {
+            Toggle(isOn: $smartInsightsEnabled.animation(.easeInOut(duration: 0.2))) {
                 Label {
                     Text(L10n.string("Smart Hydration Insights"))
                 } icon: {
@@ -365,6 +365,26 @@ struct SettingsView: View {
                 }
             }
             .tint(.blue)
+
+            if smartInsightsEnabled {
+                NavigationLink {
+                    HabitLearningInfoView(habitProfile: habitProfile)
+                } label: {
+                    HStack {
+                        Label {
+                            Text(L10n.string("How Learning Works"))
+                        } icon: {
+                            Image(systemName: "brain.head.profile")
+                                .foregroundStyle(Color.hydroBlue)
+                        }
+                        Spacer()
+                        Text(habitProfile.confidence.localizedLabel)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.trailing)
+                    }
+                }
+            }
 
             HStack {
                 Text(L10n.string("Habit Learning"))

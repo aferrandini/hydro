@@ -11,6 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.2.0] - 2026-12-11
+
+### Added
+- **Habit Learning Transparency Screen (`Hydro/Views/HabitLearningInfoView.swift`, `Hydro/Views/SettingsView.swift`)**:
+  - Added a `"How Learning Works"` navigation row inside the Intelligence settings section, shown only when `Smart Hydration Insights` (`smartInsightsEnabled`) is enabled.
+  - Added `HabitLearningInfoView` detailing the user's live confidence level (`confidence`, `confidenceScore`, active days/entries counters, and tier thresholds), learned profile metrics, 60-day statistical learning mechanics, data inputs used (timestamps, ml volumes, daily goal, active schedule), and 100% on-device privacy guarantees with full English and Spanish translations.
+
+---
+
 ## [1.1.0] - 2026-12-11
 
 ### Added

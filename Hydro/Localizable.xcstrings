@@ -179,6 +179,12 @@
         }
       }
     },
+    "%lld / 21" : {
+
+    },
+    "%lld / 60" : {
+
+    },
     "%lld days" : {
       "localizations" : {
         "en" : {
@@ -669,6 +675,23 @@
         }
       }
     },
+    "< 5 active days or < 10 entries" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "< 5 active days or < 10 entries"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "< 5 días activos o < 10 registros"
+          }
+        }
+      }
+    },
     "0 ml" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -904,6 +927,23 @@
         }
       }
     },
+    "60-Day Rolling Analysis" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "60-Day Rolling Analysis"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Análisis móvil de 60 días"
+          }
+        }
+      }
+    },
     "100% On-Device" : {
       "localizations" : {
         "en" : {
@@ -1018,6 +1058,23 @@
         }
       }
     },
+    "Active Days (60d window)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active Days (60d window)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días activos (últimos 60 d)"
+          }
+        }
+      }
+    },
     "Active Schedule" : {
       "localizations" : {
         "en" : {
@@ -1115,6 +1172,23 @@
         }
       }
     },
+    "Aggregates milliliters per hour and day, applying an exponential moving average (30% weight on recent days) to adapt naturally if your routine changes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggregates milliliters per hour and day, applying an exponential moving average (30% weight on recent days) to adapt naturally if your routine changes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrupa los mililitros por hora y por día, aplicando una media móvil exponencial (30 % de peso a los días recientes) para adaptarse con naturalidad si cambia tu rutina."
+          }
+        }
+      }
+    },
     "Ahead" : {
       "localizations" : {
         "en" : {
@@ -1144,6 +1218,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos los registros de hidratación permanecen almacenados localmente en SwiftData en tu dispositivo, sin servidores externos ni rastreo."
+          }
+        }
+      }
+    },
+    "All hydration pattern analysis happens locally on your device. Nothing is sent to external servers." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All hydration pattern analysis happens locally on your device. Nothing is sent to external servers."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo el análisis de hábitos de hidratación se ejecuta localmente en tu dispositivo. No se envía nada a servidores externos."
           }
         }
       }
@@ -1226,6 +1317,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La cantidad debe ser mayor que 0 ml."
+          }
+        }
+      }
+    },
+    "Analyzes the hour and weekday of each log to find your median start time, intervals between drinks, peak hours, and weekday vs. weekend habits." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyzes the hour and weekday of each log to find your median start time, intervals between drinks, peak hours, and weekday vs. weekend habits."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analiza la hora y el día de la semana de cada registro para detectar tu inicio habitual (mediana), intervalos entre tomas, horas pico y diferencias entre semana y fin de semana."
           }
         }
       }
@@ -1606,6 +1714,23 @@
         }
       }
     },
+    "Compares today's intake against your active hours and blends your current pace with your learned hourly rhythm to estimate goal completion calmly." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compares today's intake against your active hours and blends your current pace with your learned hourly rhythm to estimate goal completion calmly."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compara tu consumo de hoy con tus horas activas y combina tu ritmo actual con tu hábito horario aprendido para estimar cuándo alcanzarás la meta sin presiones."
+          }
+        }
+      }
+    },
     "Compliance" : {
       "localizations" : {
         "en" : {
@@ -1618,6 +1743,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cumplimiento"
+          }
+        }
+      }
+    },
+    "Confidence combines active day coverage (60%, up to 21 days) and log density (40%, up to 60 entries). It requires at least 5 active days and 10 entries before making predictions." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confidence combines active day coverage (60%, up to 21 days) and log density (40%, up to 60 entries). It requires at least 5 active days and 10 entries before making predictions."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La confianza combina la cobertura de días activos (60 %, hasta 21 días) y la densidad de registros (40 %, hasta 60 tomas). Requiere al menos 5 días activos y 10 registros antes de emitir predicciones."
+          }
+        }
+      }
+    },
+    "Confidence Level" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confidence Level"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nivel de confianza"
+          }
+        }
+      }
+    },
+    "Confidence Score" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confidence Score"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puntuación de confianza"
           }
         }
       }
@@ -1686,6 +1862,23 @@
         }
       }
     },
+    "Container names, device motion, and personal identifiers are never used for habit learning." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Container names, device motion, and personal identifiers are never used for habit learning."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nunca se usan los nombres de recipientes, el movimiento del dispositivo ni identificadores personales para aprender tus hábitos."
+          }
+        }
+      }
+    },
     "Container Type" : {
       "localizations" : {
         "en" : {
@@ -1730,6 +1923,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gira la corona o toca"
+          }
+        }
+      }
+    },
+    "Current Confidence" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current Confidence"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confianza actual"
           }
         }
       }
@@ -1827,6 +2037,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Objetivo diario"
+          }
+        }
+      }
+    },
+    "Daily Goal & Active Hours" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily Goal & Active Hours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objetivo diario y horario activo"
           }
         }
       }
@@ -2007,6 +2234,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Almacenamiento de datos"
+          }
+        }
+      }
+    },
+    "Data Used & Processing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data Used & Processing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datos que usa y cómo los procesa"
           }
         }
       }
@@ -2416,6 +2660,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Detalles del registro"
+          }
+        }
+      }
+    },
+    "Entry Timestamps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entry Timestamps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha y hora de cada toma"
           }
         }
       }
@@ -2864,6 +3125,23 @@
         }
       }
     },
+    "How Learning Works" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How Learning Works"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo funciona el aprendizaje"
+          }
+        }
+      }
+    },
     "How many milliliters of water did you drink?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2962,6 +3240,23 @@
         }
       }
     },
+    "Hydro reviews up to 60 days of local history using deterministic statistics—no cloud AI or guesswork." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hydro reviews up to 60 days of local history using deterministic statistics—no cloud AI or guesswork."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hydro analiza hasta 60 días de tu historial local con estadística determinista, sin IA en la nube ni suposiciones."
+          }
+        }
+      }
+    },
     "Icon" : {
       "localizations" : {
         "en" : {
@@ -3055,6 +3350,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Consumo"
+          }
+        }
+      }
+    },
+    "Intake Volumes (ml)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intake Volumes (ml)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cantidad registrada (ml)"
           }
         }
       }
@@ -3433,6 +3745,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrados %lld ml (%@). Hoy: %lld ml (%lld%%)."
+          }
+        }
+      }
+    },
+    "Logged Entries (60d window)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logged Entries (60d window)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registros (últimos 60 d)"
           }
         }
       }
@@ -4190,6 +4519,23 @@
         }
       }
     },
+    "Pace & Completion Forecast" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pace & Completion Forecast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritmo y previsión de objetivo"
+          }
+        }
+      }
+    },
     "Pace insights and habit detection run purely on-device from your logged entries." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4474,6 +4820,23 @@
         }
       }
     },
+    "Processing Location" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Processing Location"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ubicación del procesamiento"
+          }
+        }
+      }
+    },
     "Quick Controls" : {
       "localizations" : {
         "en" : {
@@ -4569,6 +4932,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recibe recordatorios adaptativos según tu ritmo de hidratación dentro de tu horario activo."
+          }
+        }
+      }
+    },
+    "Recent Daily Trend" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent Daily Trend"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tendencia diaria reciente"
           }
         }
       }
@@ -4817,6 +5197,57 @@
         }
       }
     },
+    "Score 45% to 74%" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Score 45% to 74%"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puntuación del 45 % al 74 %"
+          }
+        }
+      }
+    },
+    "Score 75% or higher" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Score 75% or higher"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puntuación del 75 % o superior"
+          }
+        }
+      }
+    },
+    "Score below 45%" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Score below 45%"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puntuación inferior al 45 %"
+          }
+        }
+      }
+    },
     "Select history time range" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4995,6 +5426,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El modo inteligente se adapta a tu ritmo, tomas recientes y objetivo diario, evitando molestarte si vas adelantado."
+          }
+        }
+      }
+    },
+    "Smart Reminder Timing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smart Reminder Timing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorios inteligentes"
           }
         }
       }
@@ -5500,6 +5948,40 @@
         }
       }
     },
+    "Typical Interval" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typical Interval"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervalo habitual"
+          }
+        }
+      }
+    },
+    "Typical Start Time" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typical Start Time"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora habitual de inicio"
+          }
+        }
+      }
+    },
     "Unavailable" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5578,6 +6060,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Al día"
+          }
+        }
+      }
+    },
+    "Uses your target amount and active schedule to compute expected progress and verify whether estimated completion fits in your day." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uses your target amount and active schedule to compute expected progress and verify whether estimated completion fits in your day."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa tu meta diaria y tu ventana horaria activa para calcular la ingesta esperada y comprobar si la previsión encaja en tu jornada."
           }
         }
       }
@@ -5679,6 +6178,23 @@
         }
       }
     },
+    "What Hydro Has Learned" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What Hydro Has Learned"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que Hydro ha aprendido"
+          }
+        }
+      }
+    },
     "When enabled, Hydro saves your logged water intake to Apple Health and imports water recorded by other health apps without creating duplicates." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5692,6 +6208,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Al activarlo, Hydro guarda tu consumo de agua en Salud de Apple e importa agua registrada por otras apps de salud sin crear duplicados."
+          }
+        }
+      }
+    },
+    "When Smart Reminders are enabled, your typical start time and pace help avoid unnecessary alerts when you are already ahead." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When Smart Reminders are enabled, your typical start time and pace help avoid unnecessary alerts when you are already ahead."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando los recordatorios inteligentes están activados, tu hora habitual de inicio y tu ritmo evitan avisos innecesarios si ya vas por delante."
           }
         }
       }
