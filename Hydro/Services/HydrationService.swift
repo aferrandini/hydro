@@ -59,7 +59,7 @@ final class HydrationService: ObservableObject {
     }
     #else
     convenience init(modelContext: ModelContext) {
-        #if os(iOS)
+        #if os(iOS) || os(watchOS)
         self.init(
             modelContext: modelContext,
             watchSyncManager: .shared,
@@ -80,7 +80,7 @@ final class HydrationService: ObservableObject {
         self.modelContext = modelContext
         self.watchSyncManager = watchSyncManager
         self.defaults = defaults
-        #if os(iOS)
+        #if os(iOS) || os(watchOS)
         self.widgetDefaults = widgetDefaults ?? HydroWidgetStore.sharedDefaults()
         if let reloadWidgetsHandler {
             self.widgetReloadHandler = { _ in reloadWidgetsHandler() }
@@ -328,7 +328,6 @@ final class HydrationService: ObservableObject {
         return HydrationCalculator.totalIntake(in: dayLogs, on: date, calendar: calendar)
     }
 
-    #if !os(watchOS)
     /// Builds an enriched `HydroWidgetSnapshot` from today's persisted SwiftData logs and `HydrationPaceEngine`.
     func buildWidgetSnapshot(
         dailyGoalMl: Double? = nil,
@@ -371,11 +370,9 @@ final class HydrationService: ObservableObject {
             deltaMl: pace.deltaMl
         )
     }
-    #endif
 
     /// Recomputes today's intake, pace insight, and recent logs, saving and reloading the shared WidgetKit snapshot.
     func refreshWidgetSnapshot(dailyGoalMl: Double? = nil, forceReload: Bool = true) {
-        #if !os(watchOS)
         guard let widgetDefaults else { return }
         let snapshot = buildWidgetSnapshot(dailyGoalMl: dailyGoalMl, referenceDate: .now)
         HydroWidgetStore.saveSnapshot(
@@ -390,7 +387,6 @@ final class HydrationService: ObservableObject {
             userDefaults: widgetDefaults
         )
         widgetReloadHandler(forceReload)
-        #endif
     }
 
     // MARK: - Custom Container CRUD

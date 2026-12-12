@@ -47,8 +47,9 @@
   - **Siri & Shortcuts (`HydroShortcutsProvider`)**: 5 localized English & Spanish voice shortcuts (`Log250MlIntent`, `Log500MlIntent`, `Log750MlIntent`, `LogCustomWaterIntent`, `GetHydrationProgressIntent`, `GetRemainingWaterIntent`) executed through `HydrationService`.
   - Fixed 75% water-glass `AppIcon` bundled in `Assets.xcassets`.
 
-- ⌚ **Apple Watch App (`HydroWatch`), Offline Queue & HealthKit (`dietaryWater`)**
+- ⌚ **Apple Watch App (`HydroWatch`), Complications & Smart Stack (`HydroWatchWidget`), Offline Queue & HealthKit (`dietaryWater`)**
   - Native watchOS 10+ app using vertical-paged navigation (`TabView(.verticalPage)`) with a compact progress gauge, remaining ml badge, guaranteed `+250 ml` & `+500 ml` quick-add buttons, Digital Crown custom intake (`WatchCustomIntakeView`), today's log list (`WatchLogsView`), and Watch settings (`WatchSettingsView`) showing live `Pending Queue` status.
+  - **`HydroWatchWidget` (watchOS 10+ WidgetKit Extension)**: Watch Face complications (`.accessoryCircular`, `.accessoryCorner`, `.accessoryInline`) and interactive Smart Stack card (`.accessoryRectangular`) with one-tap `+250 ml` logging (`LogWatch250MlIntent` / `WatchWidgetExecutor`), automatic midnight `00:00` reset, shared Watch App Group `Hydro.store` (`group.com.ferrandini.hydro.app`) with non-destructive Watch `default.store` migration, and `WatchSyncPendingStore` queuing for duplicate-free iPhone sync.
   - Real-time and offline-resilient two-way iPhone ↔ Apple Watch synchronization via `WatchConnectivity` (`WatchSyncManager`, `PendingSyncOperation` queue with per-UUID coalescing, `WatchSyncMerger` timestamp conflict resolution, and `[UUID: Date]` deletion tombstones).
   - **Opt-In Apple Health (`HealthKitService`)**: Privacy-first `dietaryWater` sync (`isHealthKitEnabled = false` by default, zero unsolicited prompts) using `HKMetadataKeySyncIdentifier` & `HealthKitSyncLedger` to sync Hydro logs without duplicates and import external water samples (`IntakeSource.healthKitExternal`) without sync loops.
 
@@ -64,7 +65,7 @@ Hydro/
 ├── Hydro.entitlements             # App Group entitlement for widget data sharing
 ├── Localization.swift             # HydroBundle & L10n localization lookup helper
 ├── ReminderScheduler.swift        # Configurable hourly local notifications (08:00–22:00 default)
-├── Localizable.xcstrings          # String Catalog (363 keys: en source + es translations)
+├── Localizable.xcstrings          # String Catalog (404 entries: en source + es translations)
 ├── en.lproj/
 │   ├── AppShortcuts.strings       # English Siri App Shortcut phrases
 │   └── InfoPlist.strings          # English HealthKit usage descriptions
@@ -74,7 +75,8 @@ Hydro/
 ├── HealthKit/
 │   └── HealthKitService.swift     # Opt-in dietaryWater sync, ledger & loop-free import/export
 ├── Intents/
-│   ├── HydroAppIntents.swift      # HydroIntentExecutor & AppIntents (Widget + Siri)
+│   ├── HydroAppIntents.swift      # HydroIntentExecutor & AppIntents (iOS Widget + Siri)
+│   ├── HydroWatchIntents.swift    # WatchWidgetExecutor & LogWatch250MlIntent (Smart Stack)
 │   └── HydroShortcutsProvider.swift # 5 bilingual AppShortcuts for Siri & Shortcuts
 ├── Models/
 │   ├── HydroSchema.swift          # HydroSchemaV1 -> V2, HydroMigrationPlan & container factory
@@ -117,6 +119,7 @@ Hydro/
 └── Assets.xcassets/               # Fixed 75% AppIcon and semantic accent colors
 HydroWatch/
 ├── HydroWatchApp.swift            # watchOS 10+ entry point & vertical-paged WatchMainView
+├── HydroWatch.entitlements        # App Group entitlement for Watch & HydroWatchWidget sharing
 ├── Info.plist                     # Companion app identifier & watchOS configuration
 ├── Views/
 │   ├── WatchContentView.swift     # Compact progress gauge, active quick-add & undo controls
@@ -124,15 +127,21 @@ HydroWatch/
 │   ├── WatchLogsView.swift        # Today's log list with tap-to-edit & confirmed delete
 │   └── WatchSettingsView.swift    # Digital Crown daily goal & companion sync status
 └── Assets.xcassets/               # Watch AppIcon & AccentColor
+HydroWatchWidget/                  # watchOS 10+ WidgetKit extension (Complications & Smart Stack)
+├── HydroWatchWidget.swift         # Shared-store TimelineProvider & WidgetBundle entry point
+├── HydroWatchWidgetView.swift     # Circular, Corner, Inline & interactive Smart Stack layouts
+├── HydroWatchWidget.entitlements  # App Group entitlement matching HydroWatch
+└── Info.plist                     # WidgetKit extension configuration
 HydroWidget/                       # Interactive WidgetKit extension (Home & Lock Screen)
 ├── HydroWidget.swift              # Shared-store TimelineProvider & WidgetBundle entry point
 ├── HydroWidgetView.swift          # Small, Medium, Large (interactive) & Lock Screen layouts
 └── WaterGlassView.swift           # Vector filling water glass graphic
-HydroTests/                        # Unit test suite (86 tests across 15 suites)
-Hydro.xcodeproj/                   # Xcode project (Hydro, HydroWatch, HydroWidget, HydroTests)
+HydroTests/                        # Unit test suite (97 tests across 17 suites)
+Hydro.xcodeproj/                   # Xcode project (Hydro, HydroWatch, HydroWidget, HydroWatchWidget, HydroTests)
 Package.swift                      # Swift Package manifest (defaultLocalization: "en")
 docs/
-└── ARCHITECTURE.md                # System architecture, sync & UX documentation
+├── ARCHITECTURE.md                # System architecture, sync & UX documentation
+└── BACKLOG.md                     # Prioritized post-2.0 product & engineering backlog (Spanish)
 PROJECT_AUDIT.md                   # Hydro 2.0 Phase 0 technical audit (Spanish)
 PROJECT_STATUS.md                  # Hydro 2.0 phase & milestone tracker (Spanish)
 HYDRO_2_FINAL_REPORT.md            # Hydro 2.0 Phase 7 final QA & architecture report (Spanish)
@@ -221,10 +230,12 @@ xcodebuild \
 
 ## 🧪 Testing
 
-Hydro includes a comprehensive test suite in `HydroTests/` (86 tests across 15 suites) verifying:
+Hydro includes a comprehensive test suite in `HydroTests/` (97 tests across 17 suites) verifying:
 - `WaterLog` model creation, formatting, and localized container names
 - `HydrationService` validation (`> 0`, `<= 5000 ml`, finite, duplicate UUID prevention), editing, safe single-entry undo, and `CustomContainer` CRUD/seeding/reordering (`HydrationServiceTests`)
 - Non-destructive SQLite migration from `HydroSchemaV1` to `HydroSchemaV2`, automatic startup incorporation of legacy App Group & sandbox `default.store` databases into an existing `Hydro.store` (including temp-copy `PRAGMA wal_checkpoint(TRUNCATE);` WAL replay, `SQLite3` fallback, and `.v1backup` recovery), and per-key 19-key `UserDefaults` migration (`HydroMigrationTests`, `WidgetAndIntentsTests`)
+- Watch complications & interactive Smart Stack `+250 ml` execution (`WatchWidgetExecutor`), `WatchSyncPendingStore` queuing without duplicates, midnight reset, Watch App Group store migration, and Spanish Watch complication strings (`WatchWidgetAndComplicationsTests`)
+- Motion-reactive `WaterMotionPhysics` gravity tilt, sloshing wave excitation/decay, and micro-tremor filtering (`WaterMotionPhysicsTests`)
 - DST `23h`/`25h` wall-clock transitions, `23:59 → 00:01` midnight rollover, and full disk SQLite + `UserDefaults` persistence across simulated restarts (`Phase7EdgeCaseTests`)
 - Interactive Widget quick-adds, enriched `HydroWidgetSnapshot`, Siri `AppIntents`, and Spanish `AppShortcuts.strings` (`WidgetAndIntentsTests`)
 - Opt-in Apple HealthKit `dietaryWater` authorization states, loop-free export/import (`HealthKitSyncLedger`), and Watch offline `PendingSyncOperation` queue coalescing, flushing, and timestamp conflict resolution (`HealthKitAndWatchSyncTests`)
@@ -234,7 +245,7 @@ Hydro includes a comprehensive test suite in `HydroTests/` (86 tests across 15 s
 - SwiftData insertion and deletion operations
 - Two-way Watch sync payload encoding/decoding, UUID deduplication, timestamped deletion tombstones, edit merging, and goal resolution (`WatchSyncPayloadTests`)
 - Widget snapshot formatting (`HydroWidgetDataTests`)
-- Spanish (`es`) String Catalog completeness (363 keys), plurals, and `.lproj` bundle lookup (`LocalizationTests`)
+- Spanish (`es`) String Catalog completeness (404 entries), plurals, and `.lproj` bundle lookup (`LocalizationTests`)
 
 To run the unit tests via Swift Package Manager or `xcodebuild`:
 

@@ -30,7 +30,7 @@ final class WatchSyncManager: NSObject, ObservableObject {
     private var lastAppliedPeerGoal: (value: Double, appliedAt: Date)?
 
     init(userDefaults: UserDefaults? = nil) {
-        #if os(iOS)
+        #if os(iOS) || os(watchOS)
         self.defaults = userDefaults ?? HydroWidgetStore.sharedDefaults()
         #else
         self.defaults = userDefaults ?? .standard
@@ -176,8 +176,14 @@ final class WatchSyncManager: NSObject, ObservableObject {
         pushApplicationContextSnapshot()
     }
 
+    /// Refreshes `pendingOperationsCount` from shared `UserDefaults` (e.g. after Watch Smart Stack quick-add).
+    func refreshPendingOperationsCount() {
+        pendingOperationsCount = loadPendingOperations().count
+    }
+
     /// Flushes any queued offline sync operations and pushes a full snapshot when reachable.
     func syncFullState() {
+        refreshPendingOperationsCount()
         _ = flushPendingOperations()
         guard let payload = buildFullSnapshotPayload() else { return }
         dispatchPayload(payload, pendingOperationsOnFailure: [], includeApplicationContext: true)
@@ -294,12 +300,16 @@ final class WatchSyncManager: NSObject, ObservableObject {
 
         lastSyncDate = .now
 
-        #if os(iOS)
+        #if os(iOS) || os(watchOS)
         if hasLogChanges || result.resolvedGoalMl != nil {
             let refreshedLogs = (try? context.fetch(FetchDescriptor<WaterLog>())) ?? existingLogs
             let todayTotal = HydrationCalculator.totalIntake(in: refreshedLogs)
-            HydroWidgetStore.saveSnapshot(todayTotalMl: todayTotal, dailyGoalMl: currentGoalMl)
-            HydroWidgetStore.reloadWidgets()
+            HydroWidgetStore.saveSnapshot(
+                todayTotalMl: todayTotal,
+                dailyGoalMl: currentGoalMl,
+                userDefaults: defaults
+            )
+            HydroWidgetStore.reloadWidgets(force: true, throttleDefaults: defaults)
         }
         #endif
     }
@@ -370,30 +380,17 @@ final class WatchSyncManager: NSObject, ObservableObject {
     }
 
     private func loadPendingOperations() -> [PendingSyncOperation] {
-        guard let data = defaults.data(forKey: Self.pendingOpsDefaultsKey) else {
-            return []
-        }
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return (try? decoder.decode([PendingSyncOperation].self, from: data)) ?? []
+        WatchSyncPendingStore.load(from: defaults)
     }
 
     private func savePendingOperations(_ operations: [PendingSyncOperation]) {
-        if operations.isEmpty {
-            defaults.removeObject(forKey: Self.pendingOpsDefaultsKey)
-            pendingOperationsCount = 0
-            return
-        }
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        if let data = try? encoder.encode(operations) {
-            defaults.set(data, forKey: Self.pendingOpsDefaultsKey)
-            pendingOperationsCount = operations.count
-        }
+        WatchSyncPendingStore.save(operations, to: defaults)
+        pendingOperationsCount = operations.count
     }
 
     private func clearPendingOperations() {
-        savePendingOperations([])
+        WatchSyncPendingStore.clear(in: defaults)
+        pendingOperationsCount = 0
     }
 
     private func pushApplicationContextSnapshot() {

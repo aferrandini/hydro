@@ -320,7 +320,7 @@ enum HydroModelContainerFactory {
         defaults: UserDefaults? = nil,
         fileManager: FileManager = .default
     ) -> (container: ModelContainer, loadError: Error?) {
-        #if os(iOS)
+        #if os(iOS) || os(watchOS)
         let targetURL = customStoreURL ?? sharedStoreURL(appGroupID: appGroupID, fileManager: fileManager)
         let candidates = legacyCandidates ?? legacyCandidateStoreURLs(appGroupID: appGroupID, fileManager: fileManager)
         let resolvedDefaults = defaults ?? (UserDefaults(suiteName: appGroupID) ?? .standard)

@@ -8,13 +8,15 @@ struct HydroWatchApp: App {
     @StateObject private var hydrationService: HydrationService
 
     init() {
-        let (container, _) = HydroModelContainerFactory.makeAppContainer()
+        HydroWidgetStore.migrateSharedPreferencesIfNeeded()
+        let (container, _) = HydroModelContainerFactory.makeSharedAppContainer(defaults: HydroWidgetStore.sharedDefaults())
         self.sharedModelContainer = container
         WatchSyncManager.shared.configure(modelContainer: container)
         WatchSyncManager.shared.activate()
 
         let service = HydrationService(modelContext: container.mainContext)
         service.seedDefaultContainersIfNeeded()
+        service.refreshWidgetSnapshot(dailyGoalMl: HydroWidgetStore.effectiveDailyGoalMl(), forceReload: true)
         _hydrationService = StateObject(wrappedValue: service)
     }
 
@@ -22,6 +24,7 @@ struct HydroWatchApp: App {
         WindowGroup {
             WatchMainView()
                 .environmentObject(hydrationService)
+                .defaultAppStorage(HydroWidgetStore.sharedDefaults())
         }
         .modelContainer(sharedModelContainer)
     }
@@ -41,6 +44,7 @@ struct WatchMainView: View {
         .tint(Color.blue)
         .task {
             WatchSyncManager.shared.activate()
+            WatchSyncManager.shared.refreshPendingOperationsCount()
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {

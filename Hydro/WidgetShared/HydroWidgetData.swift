@@ -140,6 +140,7 @@ enum HydroWidgetStore {
     static let appGroupID = "group.com.ferrandini.hydro.app"
     static let snapshotKey = "hydro.widget.snapshot.v1"
     static let widgetKind = "HydroProgressWidget"
+    static let watchWidgetKind = "HydroWatchProgressWidget"
 
     static let dailyGoalKey = "dailyGoalMl"
     static let startHourKey = "reminderStartHour"
@@ -273,7 +274,11 @@ enum HydroWidgetStore {
             }
         }
         defaults.set(now, forKey: lastReloadTimestampKey)
+        #if os(watchOS)
+        WidgetCenter.shared.reloadTimelines(ofKind: watchWidgetKind)
+        #else
         WidgetCenter.shared.reloadTimelines(ofKind: widgetKind)
+        #endif
         #endif
     }
 }

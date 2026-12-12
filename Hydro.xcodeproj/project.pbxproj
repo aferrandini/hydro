@@ -99,6 +99,30 @@
 		E10000012D000001000001A2 /* WaterMotionPhysicsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D000001000001A3 /* WaterMotionPhysicsTests.swift */; };
 		E10000012D000001000001A4 /* SplashScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D000001000001A5 /* SplashScreenView.swift */; };
 		E10000012D000001000001A6 /* HabitLearningInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D000001000001A7 /* HabitLearningInfoView.swift */; };
+		E10000012D000001000001E0 /* HydroWatchIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D000001000001B1 /* HydroWatchIntents.swift */; };
+		E10000012D000001000001E1 /* WatchWidgetAndComplicationsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D000001000001B7 /* WatchWidgetAndComplicationsTests.swift */; };
+		E10000012D000001000001E2 /* HydroWidgetData.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D0000010000004C /* HydroWidgetData.swift */; };
+		E10000012D000001000001E3 /* HydrationLogSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D00000100000128 /* HydrationLogSample.swift */; };
+		E10000012D000001000001E4 /* HydrationPaceEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D00000100000129 /* HydrationPaceEngine.swift */; };
+		E10000012D000001000001E5 /* ReminderScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D0000010000004E /* ReminderScheduler.swift */; };
+		E10000012D000001000001E6 /* HydroWatchIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D000001000001B1 /* HydroWatchIntents.swift */; };
+		E10000012D000001000001E7 /* HydroWatchWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E10000012D000001000001B0 /* HydroWatchWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		E10000012D000001000001E8 /* HydroWatchWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D000001000001B3 /* HydroWatchWidget.swift */; };
+		E10000012D000001000001E9 /* HydroWatchWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D000001000001B4 /* HydroWatchWidgetView.swift */; };
+		E10000012D000001000001EA /* HydroWidgetData.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D0000010000004C /* HydroWidgetData.swift */; };
+		E10000012D000001000001EB /* HydrationCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D00000100000123 /* HydrationCalculator.swift */; };
+		E10000012D000001000001EC /* WaterLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D00000100000043 /* WaterLog.swift */; };
+		E10000012D000001000001ED /* CustomContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D00000100000121 /* CustomContainer.swift */; };
+		E10000012D000001000001EE /* HydroSchema.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D00000100000122 /* HydroSchema.swift */; };
+		E10000012D000001000001EF /* HydrationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D00000100000124 /* HydrationService.swift */; };
+		E10000012D000001000001F0 /* HydrationLogSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D00000100000128 /* HydrationLogSample.swift */; };
+		E10000012D000001000001F1 /* HydrationPaceEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D00000100000129 /* HydrationPaceEngine.swift */; };
+		E10000012D000001000001F2 /* ReminderScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D0000010000004E /* ReminderScheduler.swift */; };
+		E10000012D000001000001F3 /* WatchSyncPayload.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D0000010000004F /* WatchSyncPayload.swift */; };
+		E10000012D000001000001F4 /* HydroWatchIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D000001000001B1 /* HydroWatchIntents.swift */; };
+		E10000012D000001000001F5 /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D0000010000004A /* Localization.swift */; };
+		E10000012D000001000001F6 /* HydroTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D00000100000120 /* HydroTheme.swift */; };
+		E10000012D000001000001F7 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = E10000012D0000010000004B /* Localizable.xcstrings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -123,6 +147,13 @@
 			remoteGlobalIDString = E10000012D00000100000009;
 			remoteInfo = HydroWatch;
 		};
+		E10000012D000001000001C6 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E10000012D00000100000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E10000012D00000100000200;
+			remoteInfo = HydroWatchWidget;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -146,6 +177,17 @@
 				E10000012D000001000000F0 /* HydroWatch.app in Embed Watch Content */,
 			);
 			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E10000012D000001000001C4 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				E10000012D000001000001E7 /* HydroWatchWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -230,6 +272,14 @@
 		E10000012D000001000001A3 /* WaterMotionPhysicsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterMotionPhysicsTests.swift; sourceTree = "<group>"; };
 		E10000012D000001000001A5 /* SplashScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashScreenView.swift; sourceTree = "<group>"; };
 		E10000012D000001000001A7 /* HabitLearningInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitLearningInfoView.swift; sourceTree = "<group>"; };
+		E10000012D000001000001B0 /* HydroWatchWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HydroWatchWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		E10000012D000001000001B1 /* HydroWatchIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HydroWatchIntents.swift; sourceTree = "<group>"; };
+		E10000012D000001000001B2 /* HydroWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HydroWatch.entitlements; sourceTree = "<group>"; };
+		E10000012D000001000001B3 /* HydroWatchWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HydroWatchWidget.swift; sourceTree = "<group>"; };
+		E10000012D000001000001B4 /* HydroWatchWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HydroWatchWidgetView.swift; sourceTree = "<group>"; };
+		E10000012D000001000001B5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		E10000012D000001000001B6 /* HydroWatchWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HydroWatchWidget.entitlements; sourceTree = "<group>"; };
+		E10000012D000001000001B7 /* WatchWidgetAndComplicationsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchWidgetAndComplicationsTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -261,6 +311,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E10000012D000001000001C2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -269,6 +326,7 @@
 			children = (
 				E10000012D00000100000081 /* Hydro */,
 				E10000012D0000010000008A /* HydroWatch */,
+				E10000012D000001000001C0 /* HydroWatchWidget */,
 				E10000012D00000100000088 /* HydroWidget */,
 				E10000012D00000100000085 /* HydroTests */,
 				E10000012D00000100000086 /* Products */,
@@ -360,6 +418,7 @@
 				E10000012D00000100000197 /* HealthKitAndWatchSyncTests.swift */,
 				E10000012D0000010000019B /* Phase7EdgeCaseTests.swift */,
 				E10000012D000001000001A3 /* WaterMotionPhysicsTests.swift */,
+				E10000012D000001000001B7 /* WatchWidgetAndComplicationsTests.swift */,
 				E10000012D00000100000053 /* Info.plist */,
 			);
 			path = HydroTests;
@@ -372,6 +431,7 @@
 				E10000012D00000100000031 /* HydroTests.xctest */,
 				E10000012D00000100000032 /* HydroWidget.appex */,
 				E10000012D00000100000033 /* HydroWatch.app */,
+				E10000012D000001000001B0 /* HydroWatchWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -412,8 +472,20 @@
 				E10000012D0000010000008B /* Views */,
 				E10000012D000001000000FD /* Assets.xcassets */,
 				E10000012D000001000000FE /* Info.plist */,
+				E10000012D000001000001B2 /* HydroWatch.entitlements */,
 			);
 			path = HydroWatch;
+			sourceTree = "<group>";
+		};
+		E10000012D000001000001C0 /* HydroWatchWidget */ = {
+			isa = PBXGroup;
+			children = (
+				E10000012D000001000001B3 /* HydroWatchWidget.swift */,
+				E10000012D000001000001B4 /* HydroWatchWidgetView.swift */,
+				E10000012D000001000001B5 /* Info.plist */,
+				E10000012D000001000001B6 /* HydroWatchWidget.entitlements */,
+			);
+			path = HydroWatchWidget;
 			sourceTree = "<group>";
 		};
 		E10000012D0000010000008B /* Views */ = {
@@ -471,6 +543,7 @@
 			children = (
 				E10000012D00000100000170 /* HydroAppIntents.swift */,
 				E10000012D00000100000171 /* HydroShortcutsProvider.swift */,
+				E10000012D000001000001B1 /* HydroWatchIntents.swift */,
 			);
 			path = Intents;
 			sourceTree = "<group>";
@@ -549,15 +622,34 @@
 				E10000012D00000100000026 /* Sources */,
 				E10000012D00000100000027 /* Frameworks */,
 				E10000012D00000100000028 /* Resources */,
+				E10000012D000001000001C4 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				E10000012D000001000001C5 /* PBXTargetDependency */,
 			);
 			name = HydroWatch;
 			productName = HydroWatch;
 			productReference = E10000012D00000100000033 /* HydroWatch.app */;
 			productType = "com.apple.product-type.application";
+		};
+		E10000012D00000100000200 /* HydroWatchWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E10000012D000001000001D0 /* Build configuration list for PBXNativeTarget "HydroWatchWidget" */;
+			buildPhases = (
+				E10000012D000001000001C1 /* Sources */,
+				E10000012D000001000001C2 /* Frameworks */,
+				E10000012D000001000001C3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HydroWatchWidget;
+			productName = HydroWatchWidget;
+			productReference = E10000012D000001000001B0 /* HydroWatchWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -582,11 +674,14 @@
 					E10000012D00000100000009 = {
 						CreatedOnToolsVersion = 15.0;
 					};
+					E10000012D00000100000200 = {
+						CreatedOnToolsVersion = 15.0;
+					};
 				};
 			};
 			buildConfigurationList = E10000012D00000100000090 /* Build configuration list for PBXProject "Hydro" */;
 			compatibilityVersion = "Xcode 14.0";
-			developmentRegion = es;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
@@ -601,6 +696,7 @@
 				E10000012D00000100000002 /* Hydro */,
 				E10000012D00000100000006 /* HydroWidget */,
 				E10000012D00000100000009 /* HydroWatch */,
+				E10000012D00000100000200 /* HydroWatchWidget */,
 				E10000012D00000100000003 /* HydroTests */,
 			);
 		};
@@ -639,6 +735,14 @@
 			files = (
 				E10000012D00000100000102 /* Assets.xcassets in Resources */,
 				E10000012D00000100000103 /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E10000012D000001000001C3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E10000012D000001000001F7 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -687,6 +791,7 @@
 				E10000012D00000100000191 /* HealthKitSettingsView.swift in Sources */,
 				E10000012D000001000001A4 /* SplashScreenView.swift in Sources */,
 				E10000012D000001000001A6 /* HabitLearningInfoView.swift in Sources */,
+				E10000012D000001000001E0 /* HydroWatchIntents.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -710,6 +815,7 @@
 				E10000012D00000100000193 /* HealthKitAndWatchSyncTests.swift in Sources */,
 				E10000012D00000100000194 /* Phase7EdgeCaseTests.swift in Sources */,
 				E10000012D000001000001A2 /* WaterMotionPhysicsTests.swift in Sources */,
+				E10000012D000001000001E1 /* WatchWidgetAndComplicationsTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -753,6 +859,33 @@
 				E10000012D000001000000F7 /* Localization.swift in Sources */,
 				E10000012D00000100000100 /* WatchSyncPayload.swift in Sources */,
 				E10000012D00000100000101 /* WatchSyncManager.swift in Sources */,
+				E10000012D000001000001E2 /* HydroWidgetData.swift in Sources */,
+				E10000012D000001000001E3 /* HydrationLogSample.swift in Sources */,
+				E10000012D000001000001E4 /* HydrationPaceEngine.swift in Sources */,
+				E10000012D000001000001E5 /* ReminderScheduler.swift in Sources */,
+				E10000012D000001000001E6 /* HydroWatchIntents.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E10000012D000001000001C1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E10000012D000001000001E8 /* HydroWatchWidget.swift in Sources */,
+				E10000012D000001000001E9 /* HydroWatchWidgetView.swift in Sources */,
+				E10000012D000001000001EA /* HydroWidgetData.swift in Sources */,
+				E10000012D000001000001EB /* HydrationCalculator.swift in Sources */,
+				E10000012D000001000001EC /* WaterLog.swift in Sources */,
+				E10000012D000001000001ED /* CustomContainer.swift in Sources */,
+				E10000012D000001000001EE /* HydroSchema.swift in Sources */,
+				E10000012D000001000001EF /* HydrationService.swift in Sources */,
+				E10000012D000001000001F0 /* HydrationLogSample.swift in Sources */,
+				E10000012D000001000001F1 /* HydrationPaceEngine.swift in Sources */,
+				E10000012D000001000001F2 /* ReminderScheduler.swift in Sources */,
+				E10000012D000001000001F3 /* WatchSyncPayload.swift in Sources */,
+				E10000012D000001000001F4 /* HydroWatchIntents.swift in Sources */,
+				E10000012D000001000001F5 /* Localization.swift in Sources */,
+				E10000012D000001000001F6 /* HydroTheme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -773,6 +906,11 @@
 			isa = PBXTargetDependency;
 			target = E10000012D00000100000009 /* HydroWatch */;
 			targetProxy = E10000012D0000010000000A /* PBXContainerItemProxy */;
+		};
+		E10000012D000001000001C5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E10000012D00000100000200 /* HydroWatchWidget */;
+			targetProxy = E10000012D000001000001C6 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -925,7 +1063,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Hydro/Hydro.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = AFZ4E727G4;
 				ENABLE_PREVIEWS = YES;
@@ -939,7 +1077,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ferrandini.hydro.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -955,7 +1093,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Hydro/Hydro.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = AFZ4E727G4;
 				ENABLE_PREVIEWS = YES;
@@ -969,7 +1107,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ferrandini.hydro.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -983,11 +1121,11 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = AFZ4E727G4;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = HydroTests/Info.plist;
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ferrandini.hydro.app.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -1002,11 +1140,11 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = AFZ4E727G4;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = HydroTests/Info.plist;
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ferrandini.hydro.app.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -1022,7 +1160,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = HydroWidget/HydroWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = AFZ4E727G4;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = HydroWidget/Info.plist;
@@ -1031,7 +1169,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ferrandini.hydro.app.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -1048,7 +1186,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = HydroWidget/HydroWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = AFZ4E727G4;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = HydroWidget/Info.plist;
@@ -1057,7 +1195,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ferrandini.hydro.app.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -1073,8 +1211,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = HydroWatch/HydroWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = AFZ4E727G4;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1085,7 +1224,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ferrandini.hydro.app.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1103,8 +1242,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = HydroWatch/HydroWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = AFZ4E727G4;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1115,12 +1255,70 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ferrandini.hydro.app.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		E10000012D000001000001D1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = HydroWatchWidget/HydroWatchWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 4;
+				DEVELOPMENT_TEAM = AFZ4E727G4;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = HydroWatchWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.3.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ferrandini.hydro.app.watchkitapp.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG HYDRO_WIDGET_EXTENSION";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		E10000012D000001000001D2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = HydroWatchWidget/HydroWatchWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 4;
+				DEVELOPMENT_TEAM = AFZ4E727G4;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = HydroWatchWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.3.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ferrandini.hydro.app.watchkitapp.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = HYDRO_WIDGET_EXTENSION;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 4;
@@ -1172,6 +1370,15 @@
 			buildConfigurations = (
 				E10000012D00000100000111 /* Debug */,
 				E10000012D00000100000112 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E10000012D000001000001D0 /* Build configuration list for PBXNativeTarget "HydroWatchWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E10000012D000001000001D1 /* Debug */,
+				E10000012D000001000001D2 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

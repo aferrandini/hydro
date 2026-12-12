@@ -28,6 +28,20 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "E10000012D00000100000200"
+               BuildableName = "HydroWatchWidget.appex"
+               BlueprintName = "HydroWatchWidget"
+               ReferencedContainer = "container:Hydro.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "E10000012D00000100000002"
                BuildableName = "Hydro.app"
                BlueprintName = "Hydro"

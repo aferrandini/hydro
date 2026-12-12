@@ -10,6 +10,7 @@ enum IntakeSource: String, Codable, CaseIterable, Sendable {
     case watchCustom = "watch_custom"
     case watchEdit = "watch_edit"
     case watchSync = "watch_sync"
+    case watchWidget = "watch_widget"
     case widget = "widget"
     case siri = "siri_shortcut"
     case healthKitExternal = "healthkit_external"
@@ -38,6 +39,8 @@ enum IntakeSource: String, Codable, CaseIterable, Sendable {
             return L10n.string("Apple Watch · Edited", locale: locale)
         case .watchSync:
             return L10n.string("Synced", locale: locale)
+        case .watchWidget:
+            return L10n.string("Apple Watch · Widget", locale: locale)
         case .widget:
             return L10n.string("Widget", locale: locale)
         case .siri:

@@ -339,7 +339,7 @@ struct HydroMigrationTests {
             sqlite3_prepare_v2(openedDB, sql, -1, &stmt, nil)
             if let stmt {
                 var uuidBytes = id.uuid
-                withUnsafeBytes(of: &uuidBytes) { rawPtr in
+                _ = withUnsafeBytes(of: &uuidBytes) { rawPtr in
                     sqlite3_bind_blob(stmt, 1, rawPtr.baseAddress, 16, unsafeBitCast(-1, to: sqlite3_destructor_type.self))
                 }
                 sqlite3_bind_double(stmt, 2, date.timeIntervalSinceReferenceDate)

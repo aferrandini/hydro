@@ -14,7 +14,7 @@
 
 ## 2. Architecture Pattern: Modular SwiftUI + SwiftData MV + HydrationService
 
-Hydro utilizes a **SwiftUI + SwiftData Model-View (MV)** architecture backed by a centralized domain and persistence service (`HydrationService`) and pure calculation engine (`HydrationCalculator`) across four coordinated targets (`Hydro` iOS app, `HydroWatch` watchOS app, `HydroWidget` WidgetKit extension, and `HydroTests`).
+Hydro utilizes a **SwiftUI + SwiftData Model-View (MV)** architecture backed by a centralized domain and persistence service (`HydrationService`) and pure calculation engine (`HydrationCalculator`) across five coordinated targets (`Hydro` iOS app, `HydroWatch` watchOS app, `HydroWidget` iOS WidgetKit extension, `HydroWatchWidget` watchOS WidgetKit extension, and `HydroTests`).
 
 ```
                  ┌────────────────────────────────────────────────┐
@@ -24,10 +24,10 @@ Hydro utilizes a **SwiftUI + SwiftData Model-View (MV)** architecture backed by 
                  │  - HydrationService & HydrationCalculator      │
                  │  - Hydro/Intelligence/ (Pace/Habit/Pred/Stats) │
                  │  - Hydro/Reminders/ (Engine & Manager)         │
-                 │  - Hydro/Intents/ (HydroAppIntents & Siri)     │
+                 │  - Hydro/Intents/ (AppIntents + WatchIntents)  │
                  │  - Hydro/HealthKit/ (HealthKitService)         │
                  │  - HydroTheme & Localization.swift (.xcstrings)│
-                 │  - Hydro/Sync/ (WatchSyncPayload/Manager)      │
+                 │  - Hydro/Sync/ (WatchSyncPayload/Manager/Queue)│
                  └───────────┬──────────────────────────┬─────────┘
                              │                          │
         ┌────────────────────▼──────────┐   ┌───────────▼─────────────────┐
@@ -36,14 +36,14 @@ Hydro utilizes a **SwiftUI + SwiftData Model-View (MV)** architecture backed by 
         │  - ContentView / History      │WC │  - WatchMainView (Vertical) │
         │  - Settings / ContainersMgmt  │   │  - WatchContent / Custom    │
         │  - ReminderNotificationMgr    │   │  - WatchLogs / WatchSettings│
-        └────────────┬──────────────────┘   └─────────────────────────────┘
-                     │ Shared App Group (Hydro.store + UserDefaults)
-        ┌────────────▼──────────────────┐
-        │   HydroWidget (WidgetKit)     │
-        │  - HydroProgressWidget        │
-        │    (Small/Medium/Large/Lock)  │
-        │  - Interactive AppIntents     │
-        └───────────────────────────────┘
+        └────────────┬──────────────────┘   └────────────┬────────────────┘
+                     │ App Group (iOS)                   │ App Group (watchOS)
+        ┌────────────▼──────────────────┐   ┌────────────▼────────────────┐
+        │   HydroWidget (WidgetKit)     │   │ HydroWatchWidget (watchOS)  │
+        │  - HydroProgressWidget        │   │ - HydroWatchProgressWidget  │
+        │    (Small/Medium/Large/Lock)  │   │   (Circular/Corner/Inline/  │
+        │  - Interactive AppIntents     │   │    Smart Stack +250 ml)     │
+        └───────────────────────────────┘   └─────────────────────────────┘
 ```
 
 ### Why MV + Central `HydrationService`?
@@ -71,14 +71,14 @@ User-customizable container presets persisted in SwiftData:
 - On first launch, `HydrationService.seedDefaultContainersIfNeeded()` idempotently seeds `Glass` (250 ml), `Bottle` (500 ml), `Flask` (750 ml), and `Mug` (350 ml).
 
 ### 3.3 User Preferences Persistence (`UserDefaults` & App Group)
-On iOS, 19 shared user preference keys (`HydroWidgetStore.sharedPreferenceKeys` — covering `dailyGoalMl`, `dailyGoalUpdatedAt`, schedule bounds, reminder configuration/rules/pause state, `smartInsightsEnabled`, WatchSync tombstones & `pendingOps`, and HealthKit enabled/ledger/sync state) live in the App Group suite (`group.com.ferrandini.hydro.app`) via `HydroWidgetStore.sharedDefaults()`. `HydroWidgetStore.migrateSharedPreferencesIfNeeded()` runs on launch to copy any missing keys per-key from `UserDefaults.standard` without gating on `migrationFlagKey` (`hydro.sharedPreferences.migrated.v1`) and without overwriting existing App Group edits, and SwiftUI binds to the suite via `.defaultAppStorage(...)`.
+On both iOS (`Hydro`, `HydroWidget`) and watchOS (`HydroWatch`, `HydroWatchWidget`), 19 shared user preference keys (`HydroWidgetStore.sharedPreferenceKeys` — covering `dailyGoalMl`, `dailyGoalUpdatedAt`, schedule bounds, reminder configuration/rules/pause state, `smartInsightsEnabled`, WatchSync tombstones & `pendingOps`, and HealthKit enabled/ledger/sync state) live in the App Group suite (`group.com.ferrandini.hydro.app`) via `HydroWidgetStore.sharedDefaults()`. `HydroWidgetStore.migrateSharedPreferencesIfNeeded()` runs on launch to copy any missing keys per-key from `UserDefaults.standard` without gating on `migrationFlagKey` (`hydro.sharedPreferences.migrated.v1`) and without overwriting existing App Group edits, and SwiftUI binds to the suite via `.defaultAppStorage(...)`. Sharing `UserDefaults` on watchOS also lets `HydroWatchWidget` (`WatchWidgetExecutor` / `WatchSyncPendingStore`) enqueue `PendingSyncOperation.upsert` items directly into `hydro.watchsync.pendingOps.v1` for `WatchSyncManager` in `HydroWatch` to flush to the paired iPhone without duplicates.
 
 ### 3.4 Container Lifecycle, Shared App Group Store & Legacy Incorporation
-`HydroModelContainerFactory.makeSharedAppContainer(defaults: HydroWidgetStore.sharedDefaults())` resolves `HydroModelContainerFactory.sharedStoreURL()` (`<AppGroup>/Library/Application Support/Hydro.store`) on iOS and handles all legacy upgrade scenarios non-destructively before falling back to an in-memory container if disk setup fails:
-- **Scenario A — First-time App Group copy:** `migrateLegacyStoreIfNeeded(from:to:)` copies the highest-priority legacy store (`default.store` + `-wal` / `-shm` sidecars) into `Hydro.store` when the shared store does not yet exist.
+`HydroModelContainerFactory.makeSharedAppContainer(defaults: HydroWidgetStore.sharedDefaults())` resolves `HydroModelContainerFactory.sharedStoreURL()` (`<AppGroup>/Library/Application Support/Hydro.store`) on both iOS and watchOS (`#if os(iOS) || os(watchOS)`) and handles all legacy upgrade scenarios non-destructively before falling back to an in-memory container if disk setup fails:
+- **Scenario A — First-time App Group copy:** `migrateLegacyStoreIfNeeded(from:to:)` copies the highest-priority legacy store (`default.store` + `-wal` / `-shm` sidecars) into `Hydro.store` when the shared store does not yet exist (including Watch Sandbox `default.store` -> Watch App Group `Hydro.store` on watchOS).
 - **Scenario B — Non-destructive incorporation into an existing V2 store:** `incorporateAllLegacyStoresIfNeeded(into:)` scans `legacyCandidateStoreURLs()` across **both** `<AppGroup>/Library/Application Support/` (`default.store` + other non-`Hydro.store`, non-`.v1backup` `*.store` files, prioritized first for App-Group-era `ModelConfiguration(groupContainer: .automatic)` installs) and `<Sandbox>/Library/Application Support/` (`default.store`, `<BundleID>/default.store`, and other non-`Hydro.store`, non-`.v1backup` `*.store` files). Stores already processed under `hydro.legacyStore.incorporated.v2.<base64Path>` are skipped; remaining stores are copied to a temporary directory (`makeContainer` first, and if that throws or yields `0` logs, a fresh disposable temp copy opened via `SQLITE_OPEN_READWRITE` + `PRAGMA wal_checkpoint(TRUNCATE);` in `readLegacyRowsViaSQLite` so uncommitted `-wal` frames on `ZWATERLOG` and `ZCUSTOMCONTAINER` are always replayed without mutating the source store), deduplicated by `UUID` and `presetKey`, and normalized with `IntakeSource.iosApp.rawValue` when `source` is empty.
 - **Scenario C — Unversioned / incompatible legacy store recovery:** `makeAppContainer(url:)` catches container-open errors on unversioned v1.x stores, extracts rows via `readLegacyStoreDataSafely`, moves the original store (+ sidecars) to a `.v1backup` copy, opens a fresh `HydroSchemaV2` store at `url`, and merges recovered records back in.
-- **Launch snapshot refresh:** `HydroApp.init()` wires `WatchSyncManager`, calls `service.seedDefaultContainersIfNeeded()`, and refreshes widgets immediately via `service.refreshWidgetSnapshot(dailyGoalMl: HydroWidgetStore.effectiveDailyGoalMl(), forceReload: true)` so Home/Lock Screen widgets reflect incorporated legacy logs at startup. `HydroApp` and `HydroWatchApp` inject both `ModelContainer` and `@StateObject HydrationService` into `MainTabView` and `WatchMainView`.
+- **Launch snapshot refresh:** `HydroApp.init()` and `HydroWatchApp.init()` wire `WatchSyncManager`, call `service.seedDefaultContainersIfNeeded()`, and refresh widgets immediately via `service.refreshWidgetSnapshot(dailyGoalMl: HydroWidgetStore.effectiveDailyGoalMl(), forceReload: true)` (reloading `HydroProgressWidget` on iOS and `HydroWatchProgressWidget` on watchOS) so widgets and Watch complications reflect incorporated legacy logs at startup. `HydroApp` and `HydroWatchApp` inject both `ModelContainer` and `@StateObject HydrationService` into `MainTabView` and `WatchMainView`.
 
 ---
 
@@ -335,12 +335,18 @@ xcodebuild \
   -destination 'platform=iOS Simulator,name=iPhone 16' \
   clean build
 
-# Build the watchOS app
+# Build the watchOS app (embeds HydroWatchWidget) and Watch Widget extension
 xcodebuild \
   -project Hydro.xcodeproj \
   -scheme HydroWatch \
   -destination 'platform=watchOS Simulator,name=Apple Watch Series 10 (46mm)' \
   clean build
+
+xcodebuild \
+  -project Hydro.xcodeproj \
+  -scheme HydroWatchWidget \
+  -destination 'platform=watchOS Simulator,name=Apple Watch Series 10 (46mm)' \
+  build
 
 # Run unit tests via SPM or xcodebuild
 swift test
@@ -362,6 +368,6 @@ xcodebuild \
 ## 9. Future Extensibility Roadmap
 
 1. **Interactive Live Activities:** Dynamic Island progress tracking throughout the active day.
-2. **CloudKit Sync:** Multi-device iCloud backup via SwiftData `cloudKitDatabase` configuration.
-3. **watchOS Smart Stack Widgets:** WidgetKit complication and Smart Stack support for Apple Watch.
-4. **Beverage Hydration Factors & Export (`SchemaV3`):** Hydration factor multipliers and CSV/JSON export.
+2. **CloudKit Sync & Data Export:** Multi-device iCloud backup via SwiftData `cloudKitDatabase` configuration and CSV/JSON export (`docs/BACKLOG.md` P4).
+3. **CustomContainer Watch Sync:** Bidirectional `CustomContainer` catalog replication in `WatchSyncPayload` (`docs/BACKLOG.md` P2).
+4. **Adaptive Goal & Dual Units / StandBy:** Optional `HKWorkout` / `WeatherKit` goal adjustments (`P3`) and `ml` / `L` / `fl oz` units + StandBy polish (`P5`).

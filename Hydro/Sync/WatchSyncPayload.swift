@@ -85,6 +85,44 @@ enum PendingSyncOperation: Codable, Equatable, Sendable {
     }
 }
 
+/// Shared persistence helper for `PendingSyncOperation` entries so both the Watch app
+/// and the `HydroWatchWidget` Smart Stack extension share the exact same offline queue.
+enum WatchSyncPendingStore {
+    static let pendingOpsDefaultsKey = "hydro.watchsync.pendingOps.v1"
+
+    static func load(from defaults: UserDefaults) -> [PendingSyncOperation] {
+        guard let data = defaults.data(forKey: pendingOpsDefaultsKey) else {
+            return []
+        }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return (try? decoder.decode([PendingSyncOperation].self, from: data)) ?? []
+    }
+
+    static func save(_ operations: [PendingSyncOperation], to defaults: UserDefaults) {
+        if operations.isEmpty {
+            defaults.removeObject(forKey: pendingOpsDefaultsKey)
+            return
+        }
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        if let data = try? encoder.encode(operations) {
+            defaults.set(data, forKey: pendingOpsDefaultsKey)
+        }
+    }
+
+    @discardableResult
+    static func enqueue(_ operation: PendingSyncOperation, to defaults: UserDefaults) -> [PendingSyncOperation] {
+        let updated = WatchSyncMerger.coalescingPendingOperations(load(from: defaults), adding: operation)
+        save(updated, to: defaults)
+        return updated
+    }
+
+    static func clear(in defaults: UserDefaults) {
+        defaults.removeObject(forKey: pendingOpsDefaultsKey)
+    }
+}
+
 /// Wire payload sent over `WCSession` (`sendMessage`, `transferUserInfo`, `updateApplicationContext`).
 struct WatchSyncPayload: Codable, Equatable, Sendable {
     static let messageDictionaryKey = "hydroSyncPayload"

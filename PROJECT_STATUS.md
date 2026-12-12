@@ -1,7 +1,7 @@
 # Estado del Proyecto — Hydro 2.0
 
-**Última actualización:** 2026-12-09  
-**Versión actual en código:** v2.0.0 (Fases 0–7 completadas y verificadas)  
+**Última actualización:** 2026-12-12  
+**Versión actual en código:** 1.3.0 (Build 4) — Fases 0–7 + Backlog P1 completados y verificados  
 **Fase activa:** Fase 7 — Auditoría Final y QA (Completada; pendiente únicamente validación manual en dispositivo físico)  
 **Documento de referencia:** [PROJECT_AUDIT.md](file:///Users/aferrandini/Downloads/Test/PROJECT_AUDIT.md) · [HYDRO_2_FINAL_REPORT.md](file:///Users/aferrandini/Downloads/Test/HYDRO_2_FINAL_REPORT.md)
 
@@ -12,10 +12,11 @@
 | Componente / Target | Estado Actual | Notas |
 | :--- | :---: | :--- |
 | `Hydro` (iOS 17.0+) | 🟢 Operativo (`xcodebuild` OK) | `HydrationService`, inteligencia local, recordatorios adaptativos, Siri, HealthKit opt-in, App Group `.store` |
-| `HydroWatch` (watchOS 10.0+) | 🟢 Operativo (`xcodebuild` OK) | Restante ml / Goal Reached, `+250/+500` garantizados, cola offline persistente (`pendingOperationsCount`) |
-| `HydroWidget` (WidgetKit) | 🟢 Operativo (`xcodebuild` OK) | `.systemSmall`, `.systemMedium` (`lastLog`), `.systemLarge` (botones interactivos `+250/+500/+750`) y Lock Screen |
-| Localización (`en` / `es`) | 🟢 Operativo (`xcstringstool` OK) | 363 claves en `Localizable.xcstrings` + `AppShortcuts.strings` + `InfoPlist.strings` (`en` / `es`) |
-| `HydroTests` (Swift Testing) | 🟢 86/86 pasando | 15 suites en `swift test` + `xcodebuild build-for-testing` limpio (incluye incorporación legacy App Group + Sandbox + WAL al arrancar, DST, medianoche y reinicio en disco) |
+| `HydroWatch` (watchOS 10.0+) | 🟢 Operativo (`xcodebuild` OK) | App Group `Hydro.store`, `WatchSyncManager` compartido, `+250/+500` garantizados, cola offline (`pendingOperationsCount`), embebe `HydroWatchWidget` |
+| `HydroWidget` (WidgetKit iOS) | 🟢 Operativo (`xcodebuild` OK) | `.systemSmall`, `.systemMedium` (`lastLog`), `.systemLarge` (botones interactivos `+250/+500/+750`) y Lock Screen |
+| `HydroWatchWidget` (WidgetKit watchOS) | 🟢 Operativo (`xcodebuild` OK) | Complicaciones `.accessoryCircular`, `.accessoryCorner`, `.accessoryInline` + Smart Stack `.accessoryRectangular` interactivo (`+250 ml` vía `LogWatch250MlIntent`) |
+| Localización (`en` / `es`) | 🟢 Operativo (`xcstringstool` OK) | 404 claves en `Localizable.xcstrings` + `AppShortcuts.strings` + `InfoPlist.strings` (`en` / `es`) |
+| `HydroTests` (Swift Testing) | 🟢 97/97 pasando | 17 suites en `swift test` + `xcodebuild build-for-testing` limpio (incluye `WatchWidgetAndComplicationsTests`, `WaterMotionPhysicsTests`, migración legacy App Group/Sandbox/WAL, DST y reinicio en disco) |
 | Auditoría Técnica & QA Final | 🟢 Completada | Documentada en `PROJECT_AUDIT.md` y `HYDRO_2_FINAL_REPORT.md` |
 
 ---
@@ -92,9 +93,12 @@
 - [ ] Validación manual en dispositivo físico (Siri voz en vivo, emparejamiento físico Watch, `HKHealthStore` real, renderizado WidgetKit, entrega real `UNNotification`/`BGAppRefreshTask`, VoiceOver en pantalla)
 
 ### Siguientes mejoras post-2.0 (Backlog)
-- [ ] Evaluar extensión `SchemaV3` (`hydrationFactor`, `beverageType`, `note`), exportación de historial (CSV / JSON) y sincronización de catálogo `CustomContainer` en `WatchSyncPayload`
-- [ ] Crear extensión WidgetKit para watchOS (complicaciones y Smart Stack) y resumen de racha en `HydroWatch`
-- [ ] Añadir suite `XCUITest` automatizada en simulador iOS/watchOS
+Detalle completo de alcance, dependencias, consideraciones técnicas y criterios de aceptación en [docs/BACKLOG.md](file:///Users/aferrandini/Downloads/Test/docs/BACKLOG.md):
+- [x] **P1 — Complicaciones y Smart Stack en Apple Watch:** Extensión WidgetKit watchOS (`HydroWatchWidget`) para `.accessoryCircular`, `.accessoryCorner`, `.accessoryInline`, `.accessoryRectangular` (Smart Stack interactivo `+250 ml` vía `LogWatch250MlIntent`), Watch App Group `Hydro.store` + `WatchSyncPendingStore` y suite `WatchWidgetAndComplicationsTests` (`97/97` tests verdes en `17` suites; pendiente validación visual en Watch físico)
+- [ ] **P2 — Sincronización de recipientes personalizados iPhone ↔ Apple Watch:** Replicación del catálogo `CustomContainer` vía `WatchSyncPayload` y `WatchSyncMerger` con deduplicación por `presetKey` y tombstones
+- [ ] **P3 — Meta diaria adaptativa por entrenamiento y clima:** Sugerencias opt-in basadas en entrenamientos/energía activa (`HKWorkout`) y temperatura (`WeatherKit`) sin prompts automáticos
+- [ ] **P4 — Exportación de datos (CSV / JSON) y copia/sincronización en iCloud (CloudKit):** Exportación desde `Data Management` y sync multi-dispositivo SwiftData + `CloudKit` compatible con App Group
+- [ ] **P5 — Soporte dual de unidades (`ml` / `L` / `fl oz`) y modo StandBy:** Preferencia de volumen compartida manteniendo `ml` como unidad canónica interna y refinamiento StandBy en `HydroWidgetView`
 
 ---
 

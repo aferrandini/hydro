@@ -11,6 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.3.0] - 2026-12-12
+
+### Added
+- **Apple Watch Complications & Interactive Smart Stack Widget (`HydroWatchWidget/`, `Hydro/Intents/HydroWatchIntents.swift`, Backlog P1)**:
+  - Added watchOS 10+ WidgetKit extension target `HydroWatchWidget` (`HydroWatchWidget.swift`, `HydroWatchWidgetView.swift`, `HydroWatchWidget.entitlements`, `Info.plist`) embedded into `HydroWatch`, supporting informational Watch Face complications (`.accessoryCircular`, `.accessoryCorner`, `.accessoryInline`) and an interactive Smart Stack card (`.accessoryRectangular`) with a fixed `+250 ml` quick-add `Button(intent: LogWatch250MlIntent())` and automatic `00:00` midnight rollover entries (`HydroWatchTimelineProvider`).
+  - Added `Hydro/Intents/HydroWatchIntents.swift` (`WatchWidgetExecutor.logQuick250Ml`, `LogWatch250MlIntent`), `IntakeSource.watchWidget` (`"watch_widget"`), `HydroWidgetStore.watchWidgetKind` (`"HydroWatchProgressWidget"`), and `WatchSyncPendingStore` (`Hydro/Sync/WatchSyncPayload.swift`) so Smart Stack `+250 ml` entries persist into the Watch's shared App Group `Hydro.store`, refresh Watch complications, and enqueue `PendingSyncOperation.upsert` into shared `UserDefaults` for duplicate-free iPhone sync via `WatchSyncManager`.
+  - Enabled App Group `group.com.ferrandini.hydro.app` in `HydroWatch/HydroWatch.entitlements`, extended `HydroModelContainerFactory.makeSharedAppContainer` to `#if os(iOS) || os(watchOS)` so Watch migrates any pre-existing Watch `default.store` non-destructively into `Hydro.store`, and aligned `HydroWatchApp.swift` + `WatchSyncManager.swift` on `HydroWidgetStore.sharedDefaults()`.
+  - Added `HydroTests/WatchWidgetAndComplicationsTests.swift` and localized Watch complication + `watchWidget` strings (`404` catalog entries in `Hydro/Localizable.xcstrings`, `97/97` passing tests across `17` suites).
+
+---
+
 ## [1.2.0] - 2026-12-11
 
 ### Added
