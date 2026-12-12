@@ -18,6 +18,8 @@ final class WatchSyncManager: NSObject, ObservableObject {
     @Published private(set) var lastSyncDate: Date?
     @Published private(set) var pendingOperationsCount: Int = 0
 
+    nonisolated static let containersUpdatedAtDefaultsKey = "hydro.watchsync.containersUpdatedAt.v1"
+
     private static let tombstonesDefaultsKey = "hydro.watchsync.deletedTimestamps.v2"
     private static let legacyTombstonesDefaultsKey = "hydro.watchsync.deletedIDs.v1"
     private static let goalUpdatedAtDefaultsKey = "hydro.watchsync.goalUpdatedAt.v1"
@@ -27,13 +29,22 @@ final class WatchSyncManager: NSObject, ObservableObject {
 
     private var modelContainer: ModelContainer?
     private let defaults: UserDefaults
+    private let appliesRemoteContainerCatalog: Bool
     private var lastAppliedPeerGoal: (value: Double, appliedAt: Date)?
 
-    init(userDefaults: UserDefaults? = nil) {
+    init(
+        userDefaults: UserDefaults? = nil,
+        appliesRemoteContainerCatalog: Bool? = nil
+    ) {
         #if os(iOS) || os(watchOS)
         self.defaults = userDefaults ?? HydroWidgetStore.sharedDefaults()
         #else
         self.defaults = userDefaults ?? .standard
+        #endif
+        #if os(watchOS)
+        self.appliesRemoteContainerCatalog = appliesRemoteContainerCatalog ?? true
+        #else
+        self.appliesRemoteContainerCatalog = appliesRemoteContainerCatalog ?? false
         #endif
         super.init()
         self.pendingOperationsCount = loadPendingOperations().count
@@ -176,6 +187,36 @@ final class WatchSyncManager: NSObject, ObservableObject {
         pushApplicationContextSnapshot()
     }
 
+    /// Broadcasts the authoritative iPhone `CustomContainer` catalog to Apple Watch, queuing offline if unreachable.
+    func syncContainers(_ containers: [CustomContainer]) {
+        let nowMs = (Date.now.timeIntervalSince1970 * 1000.0).rounded()
+        var now = Date(timeIntervalSince1970: nowMs / 1000.0)
+        if let previous = containersUpdatedAt, now <= previous {
+            let nextMs = (previous.timeIntervalSince1970 * 1000.0).rounded() + 1.0
+            now = Date(timeIntervalSince1970: nextMs / 1000.0)
+        }
+        saveContainersUpdatedAt(now)
+        let dtos = containers
+            .sorted { $0.sortOrder < $1.sortOrder }
+            .map(WatchCustomContainerDTO.init(from:))
+
+        let payload = WatchSyncPayload(
+            logs: [],
+            deletedLogIDs: [],
+            dailyGoalMl: currentGoalMl,
+            dailyGoalUpdatedAt: goalUpdatedAt,
+            containers: dtos,
+            containersUpdatedAt: now,
+            sentAt: now
+        )
+        dispatchPayload(
+            payload,
+            pendingOperationsOnFailure: [.containerCatalog(containers: dtos, updatedAt: now)],
+            includeApplicationContext: false
+        )
+        pushApplicationContextSnapshot()
+    }
+
     /// Refreshes `pendingOperationsCount` from shared `UserDefaults` (e.g. after Watch Smart Stack quick-add).
     func refreshPendingOperationsCount() {
         pendingOperationsCount = loadPendingOperations().count
@@ -288,8 +329,35 @@ final class WatchSyncManager: NSObject, ObservableObject {
             saveGoalUpdatedAt(result.resolvedGoalUpdatedAt ?? .now)
         }
 
+        let containerResult: WatchSyncMerger.ContainerMergeResult
+        if appliesRemoteContainerCatalog {
+            let existingContainers = (try? context.fetch(FetchDescriptor<CustomContainer>())) ?? []
+            containerResult = WatchSyncMerger.mergeContainers(
+                payload: payload,
+                into: existingContainers,
+                lastAppliedCatalogUpdatedAt: containersUpdatedAt,
+                insert: { newContainer in
+                    context.insert(newContainer)
+                },
+                delete: { containerToDelete in
+                    context.delete(containerToDelete)
+                }
+            )
+            if let resolvedCatalogDate = containerResult.resolvedContainersUpdatedAt {
+                saveContainersUpdatedAt(resolvedCatalogDate)
+            }
+        } else {
+            containerResult = WatchSyncMerger.ContainerMergeResult(
+                insertedCount: 0,
+                updatedCount: 0,
+                deletedCount: 0,
+                resolvedContainersUpdatedAt: nil
+            )
+        }
+
         let hasLogChanges = result.insertedCount > 0 || result.updatedCount > 0 || result.deletedCount > 0
-        if hasLogChanges {
+        let hasContainerChanges = containerResult.hasChanges
+        if hasLogChanges || hasContainerChanges {
             try? context.save()
             NotificationCenter.default.post(
                 name: Self.didApplyRemoteChangesNotification,
@@ -327,6 +395,14 @@ final class WatchSyncManager: NSObject, ObservableObject {
 
     private func saveGoalUpdatedAt(_ date: Date) {
         defaults.set(date, forKey: Self.goalUpdatedAtDefaultsKey)
+    }
+
+    private var containersUpdatedAt: Date? {
+        defaults.object(forKey: Self.containersUpdatedAtDefaultsKey) as? Date
+    }
+
+    private func saveContainersUpdatedAt(_ date: Date) {
+        defaults.set(date, forKey: Self.containersUpdatedAtDefaultsKey)
     }
 
     private func loadTombstones() -> [UUID: Date] {
@@ -370,6 +446,21 @@ final class WatchSyncManager: NSObject, ObservableObject {
         let context = modelContainer.mainContext
         let logs = (try? context.fetch(FetchDescriptor<WaterLog>())) ?? []
         let tombstones = loadTombstones()
+        #if !os(watchOS)
+        let containers = (try? context.fetch(
+            FetchDescriptor<CustomContainer>(sortBy: [SortDescriptor(\.sortOrder, order: .forward)])
+        )) ?? []
+        let includeContainers = !containers.isEmpty || containersUpdatedAt != nil
+        return WatchSyncMerger.makeFullSnapshotPayload(
+            logs: logs,
+            deletedLogIDs: Set(tombstones.keys),
+            deletedLogTimestamps: tombstones,
+            dailyGoalMl: currentGoalMl,
+            dailyGoalUpdatedAt: goalUpdatedAt,
+            containers: includeContainers ? containers : nil,
+            containersUpdatedAt: containersUpdatedAt
+        )
+        #else
         return WatchSyncMerger.makeFullSnapshotPayload(
             logs: logs,
             deletedLogIDs: Set(tombstones.keys),
@@ -377,6 +468,7 @@ final class WatchSyncManager: NSObject, ObservableObject {
             dailyGoalMl: currentGoalMl,
             dailyGoalUpdatedAt: goalUpdatedAt
         )
+        #endif
     }
 
     private func loadPendingOperations() -> [PendingSyncOperation] {

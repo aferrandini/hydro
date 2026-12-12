@@ -1,7 +1,7 @@
 # Backlog Priorizado Post-2.0 — Hydro
 
 **Fecha:** 2026-12-12  
-**Línea base:** Hydro `1.3.0` (Build 4) — Fases 0–7 + P1 (`97/97` tests en `17` suites; targets `Hydro`, `HydroWatch`, `HydroWidget`, `HydroWatchWidget`, `HydroTests`)  
+**Línea base:** Hydro `1.4.0` (Build 5) — Fases 0–7 + P1 + P2 (`102/102` tests en `18` suites; targets `Hydro`, `HydroWatch`, `HydroWidget`, `HydroWatchWidget`, `HydroTests`)  
 **Documento relacionado:** [PROJECT_STATUS.md](../PROJECT_STATUS.md) · [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ---
@@ -11,7 +11,7 @@
 | Prioridad | Iniciativa | Targets / Módulos principales | Dependencias clave |
 | :---: | :--- | :--- | :--- |
 | **P1** | Complicaciones y Smart Stack en Apple Watch *(🟢 Completado)* | `HydroWatchWidget`, `HydroWatch`, `HydroWidgetData.swift`, `HydroWatchIntents.swift`, `Hydro.xcodeproj` | watchOS 10+, `WidgetKit`, `AppIntents`, App Group `group.com.ferrandini.hydro.app` |
-| **P2** | Sincronización de recipientes personalizados iPhone ↔ Apple Watch | `CustomContainer.swift`, `WatchSyncPayload.swift`, `WatchSyncManager.swift`, `HydrationService.swift`, `WatchContentView.swift` | Ninguna externa; extensión retrocompatible de `WatchSyncPayload` (`WCSession`) |
+| **P2** | Sincronización de recipientes personalizados iPhone ↔ Apple Watch *(🟢 Completado)* | `CustomContainer.swift`, `WatchSyncPayload.swift`, `WatchSyncManager.swift`, `HydrationService.swift`, `WatchContentView.swift`, `WatchSettingsView.swift` | Extensión retrocompatible `WatchCustomContainerDTO` + `PendingSyncOperation.containerCatalog` sobre `WCSession` (`HydroSchemaV2` sin cambios) |
 | **P3** | Meta diaria adaptativa por entrenamiento y clima | `HealthKitService.swift`, nuevo `AdaptiveGoalEngine`, `HydrationPaceEngine.swift`, `SettingsView.swift`, `HydrationInsightCard.swift` | HealthKit (`HKWorkout`), `WeatherKit` (+ `CoreLocation` opcional), entitlements Apple Developer |
 | **P4** | Exportación de datos (CSV / JSON) y copia/sincronización en iCloud (CloudKit) | `HydroSchema.swift`, `HydrationService.swift`, nuevo `DataExportService`, `SettingsView.swift` (`Data Management`), `Hydro.entitlements` | `CloudKit` (comprobación estricta de restricciones SwiftData), SwiftUI `fileExporter` / `ShareLink` |
 | **P5** | Soporte dual de unidades (`ml` / `L` / `fl oz`) y modo StandBy | `HydroWidgetData.swift`, `WaterLog.swift`, `HydrationCalculator.swift`, `HydroWidgetView.swift`, vistas iOS/Watch | `HydroWidgetStore.sharedDefaults()` (`group.com.ferrandini.hydro.app`), iOS 17+ `WidgetKit` |
@@ -68,11 +68,11 @@ Cerrar la brecha actual entre iPhone y Apple Watch donde los registros `WaterLog
 - **Cola offline y coalescencia:** Extender `WatchSyncMerger.coalescingPendingOperations` para coalescer actualizaciones/borrados de recipientes por `containerID` cuando el Watch o el iPhone estén desconectados.
 - **Límites de tamaño en `WCSession.updateApplicationContext`:** Mantener los DTOs de `CustomContainer` ligeros (solo metadatos, sin assets binarios) para respetar el límite de contexto de `WatchConnectivity`.
 
-### Criterios de aceptación
-- [ ] Crear, editar, reordenar, activar/desactivar o eliminar un `CustomContainer` en iPhone se refleja automáticamente en `WatchContentView` (en vivo vía `sendMessage` y en segundo plano/offline vía `transferUserInfo` / `updateApplicationContext`).
-- [ ] Los 4 presets semilla (`presetKey`: `glass`, `bottle`, `flask`, `mug`) nunca se duplican tras sincronizar entre iPhone y Watch con UUIDs iniciales diferentes.
-- [ ] La eliminación de un recipiente en un dispositivo no provoca su resurrección al recibir un estado completo posterior (tombstone por UUID + timestamp), y los `WaterLog` históricos mantienen intactos sus `containerIconOverride` y `containerColorHex`.
-- [ ] `swift test` incluye cobertura en `WatchSyncPayloadTests` / `HealthKitAndWatchSyncTests` para codificación retrocompatible, coalescencia offline, deduplicación por `presetKey` y resolución de conflictos.
+### Criterios de aceptación *(Completados en código y tests automatizados bajo modelo autoritativo iPhone → Watch; pendiente validación en Watch emparejado físico)*
+- [x] Crear, editar, reordenar, activar/desactivar o eliminar un `CustomContainer` en iPhone dispara `WatchSyncManager.syncContainers(...)` (`WatchCustomContainerDTO` + `PendingSyncOperation.containerCatalog`) y actualiza `WatchContentView` (usando `+250 ml` / `+500 ml` solo como fallback cuando `activeContainers.isEmpty`) y `WatchSettingsView` (`Active Containers`).
+- [x] Los 4 presets semilla (`presetKey`: `glass`, `bottle`, `flask`, `mug`) se deduplican por `UUID` o `presetKey` case-insensitive en `WatchSyncMerger.mergeContainers(...)`, sin duplicarse entre iPhone y Watch.
+- [x] La instantánea autoritativa `iPhone → Watch` elimina recipientes borrados en iPhone, respeta monotonicidad por `containersUpdatedAt` (`hydro.watchsync.containersUpdatedAt.v1`), conserva los `WaterLog` históricos (`containerIconOverride` / `containerColorHex`) intactos y no requiere cambios en `HydroSchemaV2`.
+- [x] `HydroTests/ContainerSyncTests.swift` cubre decodificación retrocompatible, coalescencia offline de `containerCatalog`, deduplicación por `presetKey`, ignorado de timestamps obsoletos, flujo extremo a extremo `HydrationService` → `WatchSyncManager` → Watch `ModelContext` y traducción `es` (`102/102` tests en `18` suites).
 
 ---
 
@@ -170,4 +170,4 @@ Adaptar la presentación y entrada de datos a preferencias métricas e imperiale
 - **Sin regresiones en migración ni datos existentes:** Toda evolución de esquema (`HydroSchemaV3` o superior) debe integrarse en `HydroMigrationPlan` manteniendo la incorporación no destructiva de `HydroModelContainerFactory` y las pruebas de `HydroMigrationTests`.
 - **Concurrencia estricta Swift 6:** Compilación limpia bajo `swift build -Xswiftc -strict-concurrency=complete` sin introducir warnings de aislamiento o data races.
 - **Localización bilingüe completa:** Todas las nuevas cadenas visibles y frases de Siri/widgets deben añadirse en inglés y español en `Hydro/Localizable.xcstrings` (y `.strings` cuando aplique) y validarse con `xcrun xcstringstool compile --dry-run`.
-- **Cobertura automatizada:** Cada iniciativa debe incorporar tests deterministas en `HydroTests/` ejecutables vía `swift test` (manteniendo el 100% de suite verde sobre la línea base actual `97/97`).
+- **Cobertura automatizada:** Cada iniciativa debe incorporar tests deterministas en `HydroTests/` ejecutables vía `swift test` (manteniendo el 100% de suite verde sobre la línea base actual `102/102`).

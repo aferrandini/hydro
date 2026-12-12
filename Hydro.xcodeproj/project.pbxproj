@@ -101,6 +101,7 @@
 		E10000012D000001000001A6 /* HabitLearningInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D000001000001A7 /* HabitLearningInfoView.swift */; };
 		E10000012D000001000001E0 /* HydroWatchIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D000001000001B1 /* HydroWatchIntents.swift */; };
 		E10000012D000001000001E1 /* WatchWidgetAndComplicationsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D000001000001B7 /* WatchWidgetAndComplicationsTests.swift */; };
+		E10000012D00000100000210 /* ContainerSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D00000100000211 /* ContainerSyncTests.swift */; };
 		E10000012D000001000001E2 /* HydroWidgetData.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D0000010000004C /* HydroWidgetData.swift */; };
 		E10000012D000001000001E3 /* HydrationLogSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D00000100000128 /* HydrationLogSample.swift */; };
 		E10000012D000001000001E4 /* HydrationPaceEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000012D00000100000129 /* HydrationPaceEngine.swift */; };
@@ -280,6 +281,7 @@
 		E10000012D000001000001B5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		E10000012D000001000001B6 /* HydroWatchWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HydroWatchWidget.entitlements; sourceTree = "<group>"; };
 		E10000012D000001000001B7 /* WatchWidgetAndComplicationsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchWidgetAndComplicationsTests.swift; sourceTree = "<group>"; };
+		E10000012D00000100000211 /* ContainerSyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContainerSyncTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -419,6 +421,7 @@
 				E10000012D0000010000019B /* Phase7EdgeCaseTests.swift */,
 				E10000012D000001000001A3 /* WaterMotionPhysicsTests.swift */,
 				E10000012D000001000001B7 /* WatchWidgetAndComplicationsTests.swift */,
+				E10000012D00000100000211 /* ContainerSyncTests.swift */,
 				E10000012D00000100000053 /* Info.plist */,
 			);
 			path = HydroTests;
@@ -816,6 +819,7 @@
 				E10000012D00000100000194 /* Phase7EdgeCaseTests.swift in Sources */,
 				E10000012D000001000001A2 /* WaterMotionPhysicsTests.swift in Sources */,
 				E10000012D000001000001E1 /* WatchWidgetAndComplicationsTests.swift in Sources */,
+				E10000012D00000100000210 /* ContainerSyncTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1063,7 +1067,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Hydro/Hydro.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = AFZ4E727G4;
 				ENABLE_PREVIEWS = YES;
@@ -1077,7 +1081,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ferrandini.hydro.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1093,7 +1097,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Hydro/Hydro.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = AFZ4E727G4;
 				ENABLE_PREVIEWS = YES;
@@ -1107,7 +1111,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ferrandini.hydro.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1121,11 +1125,11 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = AFZ4E727G4;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = HydroTests/Info.plist;
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ferrandini.hydro.app.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -1140,11 +1144,11 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = AFZ4E727G4;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = HydroTests/Info.plist;
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ferrandini.hydro.app.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -1160,7 +1164,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = HydroWidget/HydroWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = AFZ4E727G4;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = HydroWidget/Info.plist;
@@ -1169,7 +1173,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ferrandini.hydro.app.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -1186,7 +1190,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = HydroWidget/HydroWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = AFZ4E727G4;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = HydroWidget/Info.plist;
@@ -1195,7 +1199,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ferrandini.hydro.app.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -1213,7 +1217,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = HydroWatch/HydroWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = AFZ4E727G4;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1224,7 +1228,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ferrandini.hydro.app.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1244,7 +1248,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = HydroWatch/HydroWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = AFZ4E727G4;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1255,7 +1259,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ferrandini.hydro.app.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1274,7 +1278,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = HydroWatchWidget/HydroWatchWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = AFZ4E727G4;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = HydroWatchWidget/Info.plist;
@@ -1283,7 +1287,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ferrandini.hydro.app.watchkitapp.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1303,7 +1307,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = HydroWatchWidget/HydroWatchWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = AFZ4E727G4;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = HydroWatchWidget/Info.plist;
@@ -1312,7 +1316,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ferrandini.hydro.app.watchkitapp.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;

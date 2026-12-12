@@ -65,7 +65,7 @@ Hydro/
 ├── Hydro.entitlements             # App Group entitlement for widget data sharing
 ├── Localization.swift             # HydroBundle & L10n localization lookup helper
 ├── ReminderScheduler.swift        # Configurable hourly local notifications (08:00–22:00 default)
-├── Localizable.xcstrings          # String Catalog (404 entries: en source + es translations)
+├── Localizable.xcstrings          # String Catalog (405 entries: en source + es translations)
 ├── en.lproj/
 │   ├── AppShortcuts.strings       # English Siri App Shortcut phrases
 │   └── InfoPlist.strings          # English HealthKit usage descriptions
@@ -136,7 +136,7 @@ HydroWidget/                       # Interactive WidgetKit extension (Home & Loc
 ├── HydroWidget.swift              # Shared-store TimelineProvider & WidgetBundle entry point
 ├── HydroWidgetView.swift          # Small, Medium, Large (interactive) & Lock Screen layouts
 └── WaterGlassView.swift           # Vector filling water glass graphic
-HydroTests/                        # Unit test suite (97 tests across 17 suites)
+HydroTests/                        # Unit test suite (102 tests across 18 suites)
 Hydro.xcodeproj/                   # Xcode project (Hydro, HydroWatch, HydroWidget, HydroWatchWidget, HydroTests)
 Package.swift                      # Swift Package manifest (defaultLocalization: "en")
 docs/
@@ -186,7 +186,7 @@ Hydro uses an Xcode 15+ String Catalog at `Hydro/Localizable.xcstrings` (`source
 `HydroWatch` targets **watchOS 10.0+** and shares `WaterLog.swift`, `Localization.swift`, `Localizable.xcstrings`, and `Hydro/Sync/` with the iOS `Hydro` target:
 
 - **Hybrid `WCSession` Transport & Offline Queue (`WatchSyncManager`)**: Uses `sendMessage` when reachable, falls back to `transferUserInfo` + `updateApplicationContext`, and persists a coalesced `PendingSyncOperation` queue (`hydro.watchsync.pendingOps.v1`) while offline, flushing automatically on reconnection.
-- **Deterministic Merge (`WatchSyncMerger`)**: Deduplicates `WaterLog` entries by `UUID`, resolves simultaneous Watch/iPhone edits by newer `updatedAt`, enforces timestamped deletion tombstones (`[UUID: Date]`), and resolves `dailyGoalMl` conflicts using latest-write-wins timestamps (`dailyGoalUpdatedAt`).
+- **Deterministic Log & Container Merge (`WatchSyncMerger`)**: Deduplicates `WaterLog` entries by `UUID`, resolves simultaneous Watch/iPhone edits by newer `updatedAt`, enforces timestamped deletion tombstones (`[UUID: Date]`), resolves `dailyGoalMl` conflicts using latest-write-wins timestamps (`dailyGoalUpdatedAt`), and authoritatively syncs the iPhone `CustomContainer` catalog (`WatchCustomContainerDTO`, `PendingSyncOperation.containerCatalog`) to `HydroWatch` (`WatchContentView`, `WatchSettingsView` `Active Containers`) with `UUID`/`presetKey` deduplication while preserving historical `WaterLog` records.
 - **Widget Synchronization**: When the iOS app merges new Watch logs or goal changes, `WatchSyncManager` refreshes `HydroWidgetStore` and reloads WidgetKit timelines.
 
 ---
@@ -230,10 +230,11 @@ xcodebuild \
 
 ## 🧪 Testing
 
-Hydro includes a comprehensive test suite in `HydroTests/` (97 tests across 17 suites) verifying:
+Hydro includes a comprehensive test suite in `HydroTests/` (102 tests across 18 suites) verifying:
 - `WaterLog` model creation, formatting, and localized container names
 - `HydrationService` validation (`> 0`, `<= 5000 ml`, finite, duplicate UUID prevention), editing, safe single-entry undo, and `CustomContainer` CRUD/seeding/reordering (`HydrationServiceTests`)
-- Non-destructive SQLite migration from `HydroSchemaV1` to `HydroSchemaV2`, automatic startup incorporation of legacy App Group & sandbox `default.store` databases into an existing `Hydro.store` (including temp-copy `PRAGMA wal_checkpoint(TRUNCATE);` WAL replay, `SQLite3` fallback, and `.v1backup` recovery), and per-key 19-key `UserDefaults` migration (`HydroMigrationTests`, `WidgetAndIntentsTests`)
+- Non-destructive SQLite migration from `HydroSchemaV1` to `HydroSchemaV2`, automatic startup incorporation of legacy App Group & sandbox `default.store` databases into an existing `Hydro.store` (including temp-copy `PRAGMA wal_checkpoint(TRUNCATE);` WAL replay, `SQLite3` fallback, and `.v1backup` recovery), and per-key `UserDefaults` migration (`HydroMigrationTests`, `WidgetAndIntentsTests`)
+- Authoritative `iPhone → Apple Watch` `CustomContainer` catalog sync (`WatchCustomContainerDTO`, `PendingSyncOperation.containerCatalog`, `WatchSyncMerger.mergeContainers` `presetKey` deduplication & stale-timestamp guards, and end-to-end `HydrationService` → `WatchSyncManager` sync in `ContainerSyncTests`)
 - Watch complications & interactive Smart Stack `+250 ml` execution (`WatchWidgetExecutor`), `WatchSyncPendingStore` queuing without duplicates, midnight reset, Watch App Group store migration, and Spanish Watch complication strings (`WatchWidgetAndComplicationsTests`)
 - Motion-reactive `WaterMotionPhysics` gravity tilt, sloshing wave excitation/decay, and micro-tremor filtering (`WaterMotionPhysicsTests`)
 - DST `23h`/`25h` wall-clock transitions, `23:59 → 00:01` midnight rollover, and full disk SQLite + `UserDefaults` persistence across simulated restarts (`Phase7EdgeCaseTests`)
@@ -245,7 +246,7 @@ Hydro includes a comprehensive test suite in `HydroTests/` (97 tests across 17 s
 - SwiftData insertion and deletion operations
 - Two-way Watch sync payload encoding/decoding, UUID deduplication, timestamped deletion tombstones, edit merging, and goal resolution (`WatchSyncPayloadTests`)
 - Widget snapshot formatting (`HydroWidgetDataTests`)
-- Spanish (`es`) String Catalog completeness (404 entries), plurals, and `.lproj` bundle lookup (`LocalizationTests`)
+- Spanish (`es`) String Catalog completeness (405 entries), plurals, and `.lproj` bundle lookup (`LocalizationTests`)
 
 To run the unit tests via Swift Package Manager or `xcodebuild`:
 

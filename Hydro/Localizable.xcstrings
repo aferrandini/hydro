@@ -1079,6 +1079,22 @@
         }
       }
     },
+    "Active Containers": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active Containers"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recipientes activos"
+          }
+        }
+      }
+    },
     "Active Days": {
       "localizations": {
         "en": {

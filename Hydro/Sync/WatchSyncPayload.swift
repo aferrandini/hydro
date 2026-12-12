@@ -62,11 +62,69 @@ struct WatchWaterLogDTO: Codable, Equatable, Hashable, Sendable, Identifiable {
     }
 }
 
+/// Lightweight, platform-independent data transfer representation of a `CustomContainer`
+/// synchronized authoritatively from iPhone (`Hydro`) to Apple Watch (`HydroWatch`).
+struct WatchCustomContainerDTO: Codable, Equatable, Hashable, Sendable, Identifiable {
+    let id: UUID
+    var name: String
+    var amountMl: Double
+    var icon: String
+    var colorHex: String
+    var sortOrder: Int
+    var isActive: Bool
+    var presetKey: String?
+
+    init(
+        id: UUID,
+        name: String,
+        amountMl: Double,
+        icon: String,
+        colorHex: String,
+        sortOrder: Int,
+        isActive: Bool,
+        presetKey: String? = nil
+    ) {
+        self.id = id
+        self.name = name
+        self.amountMl = amountMl
+        self.icon = icon
+        self.colorHex = colorHex
+        self.sortOrder = sortOrder
+        self.isActive = isActive
+        self.presetKey = presetKey
+    }
+
+    init(from container: CustomContainer) {
+        self.id = container.id
+        self.name = container.name
+        self.amountMl = container.amountMl
+        self.icon = container.icon
+        self.colorHex = container.colorHex
+        self.sortOrder = container.sortOrder
+        self.isActive = container.isActive
+        self.presetKey = container.presetKey
+    }
+
+    func toCustomContainer() -> CustomContainer {
+        CustomContainer(
+            id: id,
+            name: name,
+            amountMl: amountMl,
+            icon: icon,
+            colorHex: colorHex,
+            sortOrder: sortOrder,
+            isActive: isActive,
+            presetKey: presetKey
+        )
+    }
+}
+
 /// Persisted offline sync operation queued when the peer device is unreachable.
 enum PendingSyncOperation: Codable, Equatable, Sendable {
     case upsert(WatchWaterLogDTO)
     case delete(id: UUID, deletedAt: Date)
     case goalUpdate(goalMl: Double, updatedAt: Date)
+    case containerCatalog(containers: [WatchCustomContainerDTO], updatedAt: Date)
 
     var targetLogID: UUID? {
         switch self {
@@ -74,7 +132,7 @@ enum PendingSyncOperation: Codable, Equatable, Sendable {
             return dto.id
         case .delete(let id, _):
             return id
-        case .goalUpdate:
+        case .goalUpdate, .containerCatalog:
             return nil
         }
     }
@@ -82,6 +140,50 @@ enum PendingSyncOperation: Codable, Equatable, Sendable {
     var isGoalUpdate: Bool {
         if case .goalUpdate = self { return true }
         return false
+    }
+
+    var isContainerCatalog: Bool {
+        if case .containerCatalog = self { return true }
+        return false
+    }
+}
+
+private enum WatchSyncDateCodec {
+    static func makeEncoder() -> JSONEncoder {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .custom { date, encoder in
+            let formatter = ISO8601DateFormatter()
+            formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            var container = encoder.singleValueContainer()
+            try container.encode(formatter.string(from: date))
+        }
+        return encoder
+    }
+
+    static func makeDecoder() -> JSONDecoder {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .custom { decoder in
+            let container = try decoder.singleValueContainer()
+            let string = try container.decode(String.self)
+
+            let fractionalFormatter = ISO8601DateFormatter()
+            fractionalFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            if let date = fractionalFormatter.date(from: string) {
+                return date
+            }
+
+            let standardFormatter = ISO8601DateFormatter()
+            standardFormatter.formatOptions = [.withInternetDateTime]
+            if let date = standardFormatter.date(from: string) {
+                return date
+            }
+
+            throw DecodingError.dataCorruptedError(
+                in: container,
+                debugDescription: "Invalid ISO8601 date string: \(string)"
+            )
+        }
+        return decoder
     }
 }
 
@@ -94,9 +196,7 @@ enum WatchSyncPendingStore {
         guard let data = defaults.data(forKey: pendingOpsDefaultsKey) else {
             return []
         }
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return (try? decoder.decode([PendingSyncOperation].self, from: data)) ?? []
+        return (try? WatchSyncDateCodec.makeDecoder().decode([PendingSyncOperation].self, from: data)) ?? []
     }
 
     static func save(_ operations: [PendingSyncOperation], to defaults: UserDefaults) {
@@ -104,9 +204,7 @@ enum WatchSyncPendingStore {
             defaults.removeObject(forKey: pendingOpsDefaultsKey)
             return
         }
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        if let data = try? encoder.encode(operations) {
+        if let data = try? WatchSyncDateCodec.makeEncoder().encode(operations) {
             defaults.set(data, forKey: pendingOpsDefaultsKey)
         }
     }
@@ -132,6 +230,8 @@ struct WatchSyncPayload: Codable, Equatable, Sendable {
     var deletedLogTimestamps: [UUID: Date]?
     var dailyGoalMl: Double?
     var dailyGoalUpdatedAt: Date?
+    var containers: [WatchCustomContainerDTO]?
+    var containersUpdatedAt: Date?
     var sentAt: Date
 
     init(
@@ -140,6 +240,8 @@ struct WatchSyncPayload: Codable, Equatable, Sendable {
         deletedLogTimestamps: [UUID: Date]? = nil,
         dailyGoalMl: Double? = nil,
         dailyGoalUpdatedAt: Date? = nil,
+        containers: [WatchCustomContainerDTO]? = nil,
+        containersUpdatedAt: Date? = nil,
         sentAt: Date = .now
     ) {
         self.logs = logs
@@ -147,14 +249,14 @@ struct WatchSyncPayload: Codable, Equatable, Sendable {
         self.deletedLogTimestamps = deletedLogTimestamps
         self.dailyGoalMl = dailyGoalMl
         self.dailyGoalUpdatedAt = dailyGoalUpdatedAt
+        self.containers = containers
+        self.containersUpdatedAt = containersUpdatedAt
         self.sentAt = sentAt
     }
 
     /// Encodes the payload into a Property-List-compatible dictionary for `WatchConnectivity`.
     func toDictionary() -> [String: Any] {
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        guard let data = try? encoder.encode(self) else {
+        guard let data = try? WatchSyncDateCodec.makeEncoder().encode(self) else {
             return [:]
         }
         return [Self.messageDictionaryKey: data]
@@ -165,9 +267,7 @@ struct WatchSyncPayload: Codable, Equatable, Sendable {
         guard let data = dictionary[messageDictionaryKey] as? Data else {
             return nil
         }
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return try? decoder.decode(WatchSyncPayload.self, from: data)
+        return try? WatchSyncDateCodec.makeDecoder().decode(WatchSyncPayload.self, from: data)
     }
 }
 
@@ -184,7 +284,18 @@ enum WatchSyncMerger {
         let resolvedTombstones: [UUID: Date]
     }
 
-    /// Appends a pending sync operation while coalescing/deduplicating prior operations for the same log UUID or goal update.
+    struct ContainerMergeResult: Equatable, Sendable {
+        let insertedCount: Int
+        let updatedCount: Int
+        let deletedCount: Int
+        let resolvedContainersUpdatedAt: Date?
+
+        var hasChanges: Bool {
+            insertedCount > 0 || updatedCount > 0 || deletedCount > 0
+        }
+    }
+
+    /// Appends a pending sync operation while coalescing/deduplicating prior operations for the same log UUID, goal update, or container catalog.
     static func coalescingPendingOperations(
         _ existing: [PendingSyncOperation],
         adding operation: PendingSyncOperation
@@ -194,6 +305,8 @@ enum WatchSyncMerger {
             filtered.removeAll { $0.targetLogID == targetID }
         } else if operation.isGoalUpdate {
             filtered.removeAll { $0.isGoalUpdate }
+        } else if operation.isContainerCatalog {
+            filtered.removeAll { $0.isContainerCatalog }
         }
         filtered.append(operation)
         return filtered
@@ -209,6 +322,7 @@ enum WatchSyncMerger {
         var upserts: [WatchWaterLogDTO] = []
         var deletedTimestamps: [UUID: Date] = [:]
         var latestGoal: (ml: Double, updatedAt: Date)?
+        var latestContainers: (dtos: [WatchCustomContainerDTO], updatedAt: Date)?
 
         for op in operations {
             switch op {
@@ -230,6 +344,14 @@ enum WatchSyncMerger {
                 } else {
                     latestGoal = (goalMl, updatedAt)
                 }
+            case .containerCatalog(let containers, let updatedAt):
+                if let current = latestContainers {
+                    if updatedAt >= current.updatedAt {
+                        latestContainers = (containers, updatedAt)
+                    }
+                } else {
+                    latestContainers = (containers, updatedAt)
+                }
             }
         }
 
@@ -240,6 +362,8 @@ enum WatchSyncMerger {
             deletedLogTimestamps: deletedTimestamps.isEmpty ? nil : deletedTimestamps,
             dailyGoalMl: latestGoal?.ml,
             dailyGoalUpdatedAt: latestGoal?.updatedAt,
+            containers: latestContainers?.dtos,
+            containersUpdatedAt: latestContainers?.updatedAt,
             sentAt: sentAt
         )
     }
@@ -432,6 +556,126 @@ enum WatchSyncMerger {
         )
     }
 
+    /// Merges an authoritative iPhone `CustomContainer` catalog snapshot into local Watch containers.
+    /// Matches by `id` first, then case-insensitive non-empty `presetKey`, preserving historical `WaterLog` rows untouched.
+    @discardableResult
+    static func mergeContainers(
+        payload: WatchSyncPayload,
+        into existingContainers: [CustomContainer],
+        lastAppliedCatalogUpdatedAt: Date?,
+        insert: (CustomContainer) -> Void,
+        delete: (CustomContainer) -> Void
+    ) -> ContainerMergeResult {
+        guard let incomingRaw = payload.containers else {
+            return ContainerMergeResult(
+                insertedCount: 0,
+                updatedCount: 0,
+                deletedCount: 0,
+                resolvedContainersUpdatedAt: nil
+            )
+        }
+
+        let incomingUpdatedAt = payload.containersUpdatedAt ?? payload.sentAt
+        if let lastAppliedCatalogUpdatedAt, incomingUpdatedAt <= lastAppliedCatalogUpdatedAt {
+            return ContainerMergeResult(
+                insertedCount: 0,
+                updatedCount: 0,
+                deletedCount: 0,
+                resolvedContainersUpdatedAt: nil
+            )
+        }
+
+        var validIncoming: [WatchCustomContainerDTO] = []
+        var seenIDs = Set<UUID>()
+        for dto in incomingRaw {
+            let trimmedName = dto.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmedName.isEmpty,
+                  dto.amountMl.isFinite,
+                  dto.amountMl > 0,
+                  dto.amountMl <= HydrationCalculator.maxSingleIntakeMl,
+                  !seenIDs.contains(dto.id) else {
+                continue
+            }
+            seenIDs.insert(dto.id)
+            validIncoming.append(dto)
+        }
+
+        var unmatchedExisting = existingContainers
+        var matchedPairs: [(existing: CustomContainer, dto: WatchCustomContainerDTO)] = []
+        var unmatchedDTOs: [WatchCustomContainerDTO] = []
+
+        // Pass 1: exact UUID match.
+        for dto in validIncoming {
+            if let index = unmatchedExisting.firstIndex(where: { $0.id == dto.id }) {
+                let existing = unmatchedExisting.remove(at: index)
+                matchedPairs.append((existing, dto))
+            } else {
+                unmatchedDTOs.append(dto)
+            }
+        }
+
+        // Pass 2: built-in presetKey match (case-insensitive) for seeded defaults with differing UUIDs.
+        var toInsert: [WatchCustomContainerDTO] = []
+        for dto in unmatchedDTOs {
+            if let incomingPresetKey = dto.presetKey, !incomingPresetKey.isEmpty,
+               let index = unmatchedExisting.firstIndex(where: { existing in
+                   guard let existingPresetKey = existing.presetKey, !existingPresetKey.isEmpty else {
+                       return false
+                   }
+                   return existingPresetKey.caseInsensitiveCompare(incomingPresetKey) == .orderedSame
+               }) {
+                let existing = unmatchedExisting.remove(at: index)
+                matchedPairs.append((existing, dto))
+            } else {
+                toInsert.append(dto)
+            }
+        }
+
+        var updatedCount = 0
+        for (existing, dto) in matchedPairs {
+            let changed =
+                existing.id != dto.id ||
+                existing.name != dto.name ||
+                abs(existing.amountMl - dto.amountMl) > 0.001 ||
+                existing.icon != dto.icon ||
+                existing.colorHex != dto.colorHex ||
+                existing.sortOrder != dto.sortOrder ||
+                existing.isActive != dto.isActive ||
+                existing.presetKey != dto.presetKey
+
+            if changed {
+                existing.id = dto.id
+                existing.name = dto.name
+                existing.amountMl = dto.amountMl
+                existing.icon = dto.icon
+                existing.colorHex = dto.colorHex
+                existing.sortOrder = dto.sortOrder
+                existing.isActive = dto.isActive
+                existing.presetKey = dto.presetKey
+                updatedCount += 1
+            }
+        }
+
+        var insertedCount = 0
+        for dto in toInsert {
+            insert(dto.toCustomContainer())
+            insertedCount += 1
+        }
+
+        var deletedCount = 0
+        for removed in unmatchedExisting {
+            delete(removed)
+            deletedCount += 1
+        }
+
+        return ContainerMergeResult(
+            insertedCount: insertedCount,
+            updatedCount: updatedCount,
+            deletedCount: deletedCount,
+            resolvedContainersUpdatedAt: incomingUpdatedAt
+        )
+    }
+
     /// Builds a full-state snapshot payload for initial activation or reachability recovery.
     static func makeFullSnapshotPayload(
         logs: [WaterLog],
@@ -439,18 +683,25 @@ enum WatchSyncMerger {
         deletedLogTimestamps: [UUID: Date]? = nil,
         dailyGoalMl: Double,
         dailyGoalUpdatedAt: Date?,
+        containers: [CustomContainer]? = nil,
+        containersUpdatedAt: Date? = nil,
         sentAt: Date = .now
     ) -> WatchSyncPayload {
         let sortedDeletedIDs = deletedLogIDs.sorted { $0.uuidString < $1.uuidString }
         let logDTOs = logs
             .filter { !deletedLogIDs.contains($0.id) }
             .map(WatchWaterLogDTO.init(from:))
+        let containerDTOs = containers?
+            .sorted { $0.sortOrder < $1.sortOrder }
+            .map(WatchCustomContainerDTO.init(from:))
         return WatchSyncPayload(
             logs: deduplicateDTOs(logDTOs),
             deletedLogIDs: sortedDeletedIDs,
             deletedLogTimestamps: deletedLogTimestamps,
             dailyGoalMl: dailyGoalMl > 0 ? dailyGoalMl : nil,
             dailyGoalUpdatedAt: dailyGoalUpdatedAt,
+            containers: containerDTOs,
+            containersUpdatedAt: containerDTOs != nil ? (containersUpdatedAt ?? sentAt) : nil,
             sentAt: sentAt
         )
     }

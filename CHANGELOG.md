@@ -11,6 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.4.0] - 2026-12-12
+
+### Added
+- **Authoritative `CustomContainer` Catalog Sync (`iPhone → Apple Watch`, Backlog P2)**:
+  - Extended `Hydro/Sync/WatchSyncPayload.swift` with `WatchCustomContainerDTO`, `PendingSyncOperation.containerCatalog(containers:updatedAt:)`, backward-compatible optional `containers` and `containersUpdatedAt` fields on `WatchSyncPayload`, `WatchSyncDateCodec` (preserving fractional ISO-8601 seconds while still decoding legacy timestamps), `WatchSyncMerger.ContainerMergeResult`, and `WatchSyncMerger.mergeContainers(...)` (monotonic timestamp guard, `UUID` then case-insensitive `presetKey` matching/re-keying, authoritative add/update/remove while leaving historical `WaterLog` entries untouched).
+  - Updated `Hydro/Sync/WatchSyncManager.swift`, `Hydro/WidgetShared/HydroWidgetData.swift` (`"hydro.watchsync.containersUpdatedAt.v1"` added to `sharedPreferenceKeys`), and `Hydro/Services/HydrationService.swift` so iOS container mutations (`createContainer`, `updateContainer`, `deleteContainer`, `setContainerActive`, `reorderContainers`) broadcast and queue the catalog to Watch while Watch never overwrites iPhone (`appliesRemoteContainerCatalog` enabled on watchOS).
+  - Updated `HydroWatch/Views/WatchContentView.swift` (renders synced `activeContainers` in `sortOrder`, keeping `+250 ml` / `+500 ml` strictly as empty-catalog fallback), `HydroWatch/Views/WatchCustomIntakeView.swift`, and `HydroWatch/Views/WatchSettingsView.swift` (`Active Containers` row + Spanish translation in `Hydro/Localizable.xcstrings`).
+  - Added `HydroTests/ContainerSyncTests.swift` covering legacy/modern payload decoding, `containerCatalog` offline coalescing, `presetKey` deduplication/updates/deletes, stale-timestamp guards, end-to-end `HydrationService` → `WatchSyncManager` → Watch `ModelContext` sync, and Spanish localization (`102/102` tests across `18` suites).
+
+---
+
 ## [1.3.0] - 2026-12-12
 
 ### Added

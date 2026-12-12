@@ -1,7 +1,7 @@
 # Estado del Proyecto — Hydro 2.0
 
 **Última actualización:** 2026-12-12  
-**Versión actual en código:** 1.3.0 (Build 4) — Fases 0–7 + Backlog P1 completados y verificados  
+**Versión actual en código:** 1.4.0 (Build 5) — Fases 0–7 + Backlog P1 y P2 completados y verificados  
 **Fase activa:** Fase 7 — Auditoría Final y QA (Completada; pendiente únicamente validación manual en dispositivo físico)  
 **Documento de referencia:** [PROJECT_AUDIT.md](file:///Users/aferrandini/Downloads/Test/PROJECT_AUDIT.md) · [HYDRO_2_FINAL_REPORT.md](file:///Users/aferrandini/Downloads/Test/HYDRO_2_FINAL_REPORT.md)
 
@@ -12,11 +12,11 @@
 | Componente / Target | Estado Actual | Notas |
 | :--- | :---: | :--- |
 | `Hydro` (iOS 17.0+) | 🟢 Operativo (`xcodebuild` OK) | `HydrationService`, inteligencia local, recordatorios adaptativos, Siri, HealthKit opt-in, App Group `.store` |
-| `HydroWatch` (watchOS 10.0+) | 🟢 Operativo (`xcodebuild` OK) | App Group `Hydro.store`, `WatchSyncManager` compartido, `+250/+500` garantizados, cola offline (`pendingOperationsCount`), embebe `HydroWatchWidget` |
+| `HydroWatch` (watchOS 10.0+) | 🟢 Operativo (`xcodebuild` OK) | App Group `Hydro.store`, `WatchSyncManager` compartido, catálogo `CustomContainer` sincronizado desde iPhone (`Active Containers`), cola offline (`pendingOperationsCount`), embebe `HydroWatchWidget` |
 | `HydroWidget` (WidgetKit iOS) | 🟢 Operativo (`xcodebuild` OK) | `.systemSmall`, `.systemMedium` (`lastLog`), `.systemLarge` (botones interactivos `+250/+500/+750`) y Lock Screen |
 | `HydroWatchWidget` (WidgetKit watchOS) | 🟢 Operativo (`xcodebuild` OK) | Complicaciones `.accessoryCircular`, `.accessoryCorner`, `.accessoryInline` + Smart Stack `.accessoryRectangular` interactivo (`+250 ml` vía `LogWatch250MlIntent`) |
-| Localización (`en` / `es`) | 🟢 Operativo (`xcstringstool` OK) | 404 claves en `Localizable.xcstrings` + `AppShortcuts.strings` + `InfoPlist.strings` (`en` / `es`) |
-| `HydroTests` (Swift Testing) | 🟢 97/97 pasando | 17 suites en `swift test` + `xcodebuild build-for-testing` limpio (incluye `WatchWidgetAndComplicationsTests`, `WaterMotionPhysicsTests`, migración legacy App Group/Sandbox/WAL, DST y reinicio en disco) |
+| Localización (`en` / `es`) | 🟢 Operativo (`xcstringstool` OK) | 405 claves en `Localizable.xcstrings` + `AppShortcuts.strings` + `InfoPlist.strings` (`en` / `es`) |
+| `HydroTests` (Swift Testing) | 🟢 102/102 pasando | 18 suites en `swift test` + `xcodebuild build-for-testing` limpio (incluye `ContainerSyncTests`, `WatchWidgetAndComplicationsTests`, `WaterMotionPhysicsTests`, migración legacy App Group/Sandbox/WAL, DST y reinicio en disco) |
 | Auditoría Técnica & QA Final | 🟢 Completada | Documentada en `PROJECT_AUDIT.md` y `HYDRO_2_FINAL_REPORT.md` |
 
 ---
@@ -95,7 +95,7 @@
 ### Siguientes mejoras post-2.0 (Backlog)
 Detalle completo de alcance, dependencias, consideraciones técnicas y criterios de aceptación en [docs/BACKLOG.md](file:///Users/aferrandini/Downloads/Test/docs/BACKLOG.md):
 - [x] **P1 — Complicaciones y Smart Stack en Apple Watch:** Extensión WidgetKit watchOS (`HydroWatchWidget`) para `.accessoryCircular`, `.accessoryCorner`, `.accessoryInline`, `.accessoryRectangular` (Smart Stack interactivo `+250 ml` vía `LogWatch250MlIntent`), Watch App Group `Hydro.store` + `WatchSyncPendingStore` y suite `WatchWidgetAndComplicationsTests` (`97/97` tests verdes en `17` suites; pendiente validación visual en Watch físico)
-- [ ] **P2 — Sincronización de recipientes personalizados iPhone ↔ Apple Watch:** Replicación del catálogo `CustomContainer` vía `WatchSyncPayload` y `WatchSyncMerger` con deduplicación por `presetKey` y tombstones
+- [x] **P2 — Sincronización de recipientes personalizados iPhone ↔ Apple Watch:** Sincronización autoritativa `iPhone → Apple Watch` del catálogo `CustomContainer` (`WatchCustomContainerDTO`, `PendingSyncOperation.containerCatalog`, `WatchSyncMerger.mergeContainers` con deduplicación por `UUID` y `presetKey`, `WatchContentView` / `WatchSettingsView`) y suite `HydroTests/ContainerSyncTests.swift` (**102/102** tests verdes en **18** suites; sin cambios en `HydroSchemaV2`)
 - [ ] **P3 — Meta diaria adaptativa por entrenamiento y clima:** Sugerencias opt-in basadas en entrenamientos/energía activa (`HKWorkout`) y temperatura (`WeatherKit`) sin prompts automáticos
 - [ ] **P4 — Exportación de datos (CSV / JSON) y copia/sincronización en iCloud (CloudKit):** Exportación desde `Data Management` y sync multi-dispositivo SwiftData + `CloudKit` compatible con App Group
 - [ ] **P5 — Soporte dual de unidades (`ml` / `L` / `fl oz`) y modo StandBy:** Preferencia de volumen compartida manteniendo `ml` como unidad canónica interna y refinamiento StandBy en `HydroWidgetView`
@@ -125,6 +125,6 @@ Detalle completo de alcance, dependencias, consideraciones técnicas y criterios
 | 🟢 **Resuelto** | Acceso concurrente a SwiftData desde Widgets Interactivos y Siri Intents | `WaterLog` residía en el sandbox privado de la app iOS | Migrado al contenedor `group.com.ferrandini.hydro.app` (`Hydro.store`) con copia no destructiva desde `default.store` probada en `WidgetAndIntentsTests`. |
 | 🟢 **Resuelto** | Poda no determinista de tombstones (`Set.suffix(500)`) en `WatchSyncManager` | Resurrección potencial de registros borrados | Reemplazado por `[UUID: Date]` (`hydro.watchsync.deletedTimestamps.v2`) con poda determinista por antigüedad y sync de `updatedAt`. |
 | 🟡 **Media** | Cobertura automatizada parcial de targets `HydroWatch` y `HydroWidget` en `Package.swift` | `swift test` en macOS solo compila `Hydro`; UI Watch/Widget se valida vía `swiftc -typecheck` y `xcodebuild` | Mantener lógica de negocio en `HydrationCalculator` / `HydrationService` bajo `swift test` y añadir pruebas UI/host en Fase 3+. |
-| 🟡 **Baja** | Sincronización de `CustomContainer` entre iPhone y Apple Watch | Los contenedores creados en iPhone aún no se replican automáticamente a `CustomContainer` del Watch | `WaterLog` ya transporta `containerID`, `containerIconOverride` y `containerColorHex` en `WatchWaterLogDTO`; añadir sync de catálogo `CustomContainer` en post-2.0. |
+| 🟢 **Resuelto** | Sincronización de `CustomContainer` entre iPhone y Apple Watch | Los contenedores creados en iPhone no se replicaban al Apple Watch | Implementada replicación autoritativa `iPhone → Watch` vía `WatchCustomContainerDTO`, `PendingSyncOperation.containerCatalog`, `WatchSyncMerger.mergeContainers` (deduplicación por `presetKey`, monotonicidad por `containersUpdatedAt`), `WatchContentView`/`WatchSettingsView` y `ContainerSyncTests`. |
 | 🟡 **Media** | Validación pendiente en hardware físico (Siri voz, Watch real, HealthKit real, WidgetKit en SpringBoard, notificaciones y VoiceOver en dispositivo) | Comportamiento real de frameworks del sistema no ejercitado fuera de simulador/mocks | Lista explícita de pruebas manuales en `HYDRO_2_FINAL_REPORT.md` sección 6 antes de distribución en App Store. |
 | 🟢 **Bajo** | 1 warning restante en `-strict-concurrency=complete` (`ReminderNotificationManager.swift:203`) | Envío de `UNNotificationRequest` (tipo no-`Sendable` del SDK de Apple) + notas SwiftData `#Predicate`/`KeyPath` | Cero `#MutableGlobalVariable` o fugas de observadores en código propio; mantenido seguro bajo `@MainActor`. |

@@ -181,16 +181,9 @@ struct WatchContentView: View {
                 if activeContainers.isEmpty {
                     presetButton(amountMl: 250, preset: .glass)
                     presetButton(amountMl: 500, preset: .bottle)
-                    presetButton(amountMl: 750, preset: .flask)
                 } else {
                     ForEach(activeContainers) { container in
                         containerButton(container)
-                    }
-                    if !activeContainers.contains(where: { Int($0.amountMl.rounded()) == 250 }) {
-                        presetButton(amountMl: 250, preset: .glass)
-                    }
-                    if !activeContainers.contains(where: { Int($0.amountMl.rounded()) == 500 }) {
-                        presetButton(amountMl: 500, preset: .bottle)
                     }
                 }
 

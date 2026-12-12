@@ -1,9 +1,16 @@
 import SwiftUI
+import SwiftData
 
 /// Apple Watch settings view for adjusting daily hydration target and inspecting iPhone sync status.
 struct WatchSettingsView: View {
     @AppStorage("dailyGoalMl") private var dailyGoalMl: Double = 2000.0
     @ObservedObject private var syncManager = WatchSyncManager.shared
+    @Query(
+        filter: #Predicate<CustomContainer> { $0.isActive },
+        sort: \CustomContainer.sortOrder,
+        order: .forward
+    )
+    private var activeContainers: [CustomContainer]
 
     private let goalPresets: [Double] = [1500, 2000, 2500, 3000]
 
@@ -124,6 +131,14 @@ struct WatchSettingsView: View {
                         .foregroundStyle(syncManager.pendingOperationsCount > 0 ? .orange : .secondary)
                     }
 
+                    HStack {
+                        Text(L10n.string("Active Containers"))
+                        Spacer()
+                        Text("\(activeContainers.count)")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+
                     Button {
                         _ = syncManager.flushPendingOperations()
                         syncManager.syncFullState()
@@ -148,5 +163,7 @@ struct WatchSettingsView: View {
 }
 
 #Preview {
-    WatchSettingsView()
+    let container = try! HydroModelContainerFactory.makeContainer(inMemory: true)
+    return WatchSettingsView()
+        .modelContainer(container)
 }

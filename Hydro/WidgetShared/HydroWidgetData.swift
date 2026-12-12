@@ -164,6 +164,7 @@ enum HydroWidgetStore {
         "hydro.reminders.dispatchHistory.v1",
         "hydro.watchsync.deletedTimestamps.v2",
         "hydro.watchsync.goalUpdatedAt.v1",
+        "hydro.watchsync.containersUpdatedAt.v1",
         "hydro.watchsync.pendingOps.v1",
         "hydro.healthkit.enabled.v1",
         "hydro.healthkit.ledger.v1",

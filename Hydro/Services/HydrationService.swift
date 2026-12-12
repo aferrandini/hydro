@@ -407,6 +407,11 @@ final class HydrationService: ObservableObject {
         if !existing.isEmpty {
             return existing
         }
+        #if os(watchOS) && !HYDRO_WIDGET_EXTENSION
+        if defaults.object(forKey: WatchSyncManager.containersUpdatedAtDefaultsKey) != nil {
+            return []
+        }
+        #endif
 
         var seeded: [CustomContainer] = []
         for def in CustomContainer.defaultSeedDefinitions() {
@@ -455,6 +460,7 @@ final class HydrationService: ObservableObject {
         )
         modelContext.insert(container)
         try modelContext.save()
+        syncContainerCatalogIfAuthoritative()
         return container
     }
 
@@ -486,6 +492,7 @@ final class HydrationService: ObservableObject {
         container.colorHex = colorHex
         container.isActive = isActive
         try modelContext.save()
+        syncContainerCatalogIfAuthoritative()
     }
 
     /// Deletes a custom container and normalizes remaining `sortOrder` values.
@@ -498,12 +505,14 @@ final class HydrationService: ObservableObject {
             item.sortOrder = index
         }
         try modelContext.save()
+        syncContainerCatalogIfAuthoritative()
     }
 
     /// Toggles whether a container appears in quick-add surfaces.
     func setContainerActive(_ container: CustomContainer, isActive: Bool) throws {
         container.isActive = isActive
         try modelContext.save()
+        syncContainerCatalogIfAuthoritative()
     }
 
     /// Persists a new display ordering for containers.
@@ -512,6 +521,13 @@ final class HydrationService: ObservableObject {
             container.sortOrder = index
         }
         try modelContext.save()
+        syncContainerCatalogIfAuthoritative()
+    }
+
+    private func syncContainerCatalogIfAuthoritative() {
+        #if !os(watchOS) && !HYDRO_WIDGET_EXTENSION
+        watchSyncManager?.syncContainers(fetchContainers(activeOnly: false))
+        #endif
     }
 
     // MARK: - Undo Token Helpers

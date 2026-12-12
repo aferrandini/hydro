@@ -45,6 +45,10 @@ struct WatchCustomIntakeView: View {
            let matchedByID = activeContainers.first(where: { $0.id == selectedContainerID }) {
             return matchedByID
         }
+        if selectedContainerID == nil,
+           selectedContainerType.caseInsensitiveCompare(ContainerPreset.custom.rawValue) == .orderedSame {
+            return nil
+        }
         return activeContainers.first(where: {
             $0.persistenceKey.caseInsensitiveCompare(selectedContainerType) == .orderedSame
         })
@@ -160,8 +164,7 @@ struct WatchCustomIntakeView: View {
 
     @ViewBuilder
     private func customContainerChip(for container: CustomContainer) -> some View {
-        let isSelected = selectedContainerID == container.id ||
-            (selectedContainerID == nil && selectedContainerType.caseInsensitiveCompare(container.persistenceKey) == .orderedSame)
+        let isSelected = selectedCustomContainer?.id == container.id
         let tint = container.swiftUIColor
 
         Button {
