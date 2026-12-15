@@ -35,9 +35,10 @@
   - **Smart & Manual Adaptive Reminders** (`ReminderEngine` + `ReminderNotificationManager` + `ReminderSettingsView`): respects active hours (daytime or overnight), active weekdays, minimum intervals, daily caps, learned morning start time, snooze/pause overrides, automatic goal-met cancellation, `.ahead` suppression in Smart mode, interactive notification actions (`+250 ml`, `Snooze`, `Pause today`), and iOS `BGAppRefreshTask` re-evaluation.
   - Data reset with confirmation alert to purge all logged entries.
 
-- 🔒 **Privacy-First & Offline Storage**
-  - Powered by Apple's native **SwiftData** framework.
-  - Zero analytics, zero cloud lock-in, and 100% on-device storage.
+- 🔒 **Privacy-First Storage, Portable Backups & Opt-In iCloud (`CloudKit`)**
+  - Powered by Apple's native **SwiftData** framework with 100% local-first default storage and zero analytics.
+  - **CSV & JSON Export + Safe JSON Restore (`DataExportService`, `DataBackupView`)**: Export filtered history (`All History`, `Last 30 Days`, `Last 12 Months`) as RFC 4180 CSV (with formula-injection protection) or versioned JSON (`HydroBackupDocument`) via `.fileExporter` / `ShareLink`, and restore JSON backups with duplicate-free `UUID`/`presetKey` merge.
+  - **Opt-In iCloud Sync (`CloudKitSyncService`)**: Private `iCloud.com.ferrandini.hydro.app` database sync (disabled by default) with automatic fallback to local `Hydro.store` storage if iCloud is unavailable.
 
 - 🌍 **English & Spanish (`es`) Localization**
   - Full bilingual support via Xcode String Catalog (`Hydro/Localizable.xcstrings`) with `en` source and complete `es` translations, plural rules, and VoiceOver accessibility labels.
@@ -63,10 +64,10 @@ Hydro is built using the native SwiftUI + SwiftData Model-View (MV) pattern. Com
 ```
 Hydro/
 ├── HydroApp.swift                 # iOS entry point with HydroModelContainerFactory & HydrationService
-├── Hydro.entitlements             # App Group, HealthKit & WeatherKit entitlements
+├── Hydro.entitlements             # App Group, HealthKit, WeatherKit & iCloud CloudKit entitlements
 ├── Localization.swift             # HydroBundle & L10n localization lookup helper
 ├── ReminderScheduler.swift        # Configurable hourly local notifications (08:00–22:00 default)
-├── Localizable.xcstrings          # String Catalog (442 entries: en source + es translations)
+├── Localizable.xcstrings          # String Catalog (479 entries: en source + es translations)
 ├── en.lproj/
 │   ├── AppShortcuts.strings       # English Siri App Shortcut phrases
 │   └── InfoPlist.strings          # English HealthKit usage descriptions
@@ -98,20 +99,23 @@ Hydro/
 │   └── ReminderNotificationManager.swift # UNUserNotificationCenter actions & lifecycle coordinator
 ├── Services/
 │   ├── HydrationCalculator.swift  # Shared pure domain calculations, IntakeSource & validation
-│   └── HydrationService.swift     # Central @MainActor CRUD, safe undo, containers & widget/Watch sync
+│   ├── HydrationService.swift     # Central @MainActor CRUD, safe undo, containers & widget/Watch sync
+│   └── DataExportService.swift    # RFC 4180 CSV export, versioned JSON backup & safe merge import
 ├── Theme/
 │   └── HydroTheme.swift           # Shared brand colors, hex parser & cross-platform backgrounds
 ├── Sync/
 │   ├── WatchSyncPayload.swift     # Codable DTOs, payload & WatchSyncMerger deduplication/edits
-│   └── WatchSyncManager.swift     # WCSessionDelegate two-way sync & timestamped tombstones
+│   ├── WatchSyncManager.swift     # WCSessionDelegate two-way sync & timestamped tombstones
+│   └── CloudKitSyncService.swift  # Opt-in private CloudKit status & remote-change coordinator
 ├── WidgetShared/
 │   └── HydroWidgetData.swift      # Shared App Group snapshot store for WidgetKit
 ├── Views/
 │   ├── ContentView.swift          # iOS main dashboard, dynamic quick-add, undo & today's logs
 │   ├── HistoryView.swift          # 7-day Swift Charts bar graph & editable past logs
-│   ├── SettingsView.swift         # 8-section HIG Settings (Goal, Schedules, Watch/Health/Siri)
+│   ├── SettingsView.swift         # 8-section HIG Settings (Goal, Schedules, Watch/Health/iCloud/Siri)
 │   ├── HealthKitSettingsView.swift# Opt-in Apple Health permissions, external stats & privacy
 │   ├── AdaptiveGoalSettingsView.swift # Opt-in Workout & Weather adaptive target configuration
+│   ├── DataBackupView.swift       # Opt-in iCloud Sync, CSV/JSON export & JSON backup restore
 │   ├── ReminderSettingsView.swift # Smart/manual mode, weekdays, limits & snooze/pause controls
 │   └── ContainersManagementView.swift # Create, edit, toggle, reorder & delete custom containers
 ├── Components/
@@ -141,7 +145,7 @@ HydroWidget/                       # Interactive WidgetKit extension (Home & Loc
 ├── HydroWidget.swift              # Shared-store TimelineProvider & WidgetBundle entry point
 ├── HydroWidgetView.swift          # Small, Medium, Large (interactive) & Lock Screen layouts
 └── WaterGlassView.swift           # Vector filling water glass graphic
-HydroTests/                        # Unit test suite (109 tests across 19 suites)
+HydroTests/                        # Unit test suite (115 tests across 20 suites)
 Hydro.xcodeproj/                   # Xcode project (Hydro, HydroWatch, HydroWidget, HydroWatchWidget, HydroTests)
 Package.swift                      # Swift Package manifest (defaultLocalization: "en")
 docs/
@@ -235,10 +239,11 @@ xcodebuild \
 
 ## 🧪 Testing
 
-Hydro includes a comprehensive test suite in `HydroTests/` (109 tests across 19 suites) verifying:
+Hydro includes a comprehensive test suite in `HydroTests/` (115 tests across 20 suites) verifying:
 - `WaterLog` model creation, formatting, and localized container names
 - `HydrationService` validation (`> 0`, `<= 5000 ml`, finite, duplicate UUID prevention), editing, safe single-entry undo, and `CustomContainer` CRUD/seeding/reordering (`HydrationServiceTests`)
 - Non-destructive SQLite migration from `HydroSchemaV1` to `HydroSchemaV2`, automatic startup incorporation of legacy App Group & sandbox `default.store` databases into an existing `Hydro.store` (including temp-copy `PRAGMA wal_checkpoint(TRUNCATE);` WAL replay, `SQLite3` fallback, and `.v1backup` recovery), and per-key `UserDefaults` migration (`HydroMigrationTests`, `WidgetAndIntentsTests`)
+- CSV RFC 4180 export with formula-injection protection, `ExportTimeRange` filtering, versioned JSON backup round-trip & duplicate-free merge import, CloudKit schema defaults compatibility + local `Hydro.store` fallback, `CloudKitSyncService` opt-in state, and Spanish P4 strings (`DataExportAndCloudKitTests`)
 - Opt-in adaptive daily goal adjustments from `HKWorkout` & `WeatherKit` heat/humidity (`AdaptiveGoalEngineTests`: 50 ml rounding, `+1,000 ml` / `5,000 ml` caps, midnight & DST reset, Apply/Dismiss/Auto-Apply, zero-prompt & offline fallbacks, Spanish localization)
 - Authoritative `iPhone → Apple Watch` `CustomContainer` catalog sync (`WatchCustomContainerDTO`, `PendingSyncOperation.containerCatalog`, `WatchSyncMerger.mergeContainers` `presetKey` deduplication & stale-timestamp guards, and end-to-end `HydrationService` → `WatchSyncManager` sync in `ContainerSyncTests`)
 - Watch complications & interactive Smart Stack `+250 ml` execution (`WatchWidgetExecutor`), `WatchSyncPendingStore` queuing without duplicates, midnight reset, Watch App Group store migration, and Spanish Watch complication strings (`WatchWidgetAndComplicationsTests`)
@@ -252,7 +257,7 @@ Hydro includes a comprehensive test suite in `HydroTests/` (109 tests across 19 
 - SwiftData insertion and deletion operations
 - Two-way Watch sync payload encoding/decoding, UUID deduplication, timestamped deletion tombstones, edit merging, and goal resolution (`WatchSyncPayloadTests`)
 - Widget snapshot formatting (`HydroWidgetDataTests`)
-- Spanish (`es`) String Catalog completeness (442 entries), plurals, and `.lproj` bundle lookup (`LocalizationTests`)
+- Spanish (`es`) String Catalog completeness (479 entries), plurals, and `.lproj` bundle lookup (`LocalizationTests`)
 
 To run the unit tests via Swift Package Manager or `xcodebuild`:
 

@@ -5,12 +5,12 @@ import SwiftUI
 /// Represents a single recorded water intake event (`HydroSchemaV2`).
 @Model
 final class WaterLog: Identifiable {
-    var id: UUID
-    var timestamp: Date
-    var amountMl: Double
-    var containerType: String
+    var id: UUID = UUID()
+    var timestamp: Date = Date()
+    var amountMl: Double = 0.0
+    var containerType: String = "Glass"
 
-    // Hydro 2.0 Phase 1 fields (all defaulted/optional for lightweight V1 -> V2 migration)
+    // Hydro 2.0 Phase 1 fields (all defaulted/optional for lightweight V1 -> V2 & CloudKit compatibility)
     var source: String = "ios_app"
     var updatedAt: Date?
     var containerID: UUID?

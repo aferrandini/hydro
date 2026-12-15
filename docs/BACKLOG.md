@@ -1,7 +1,7 @@
 # Backlog Priorizado Post-2.0 — Hydro
 
 **Fecha:** 2026-12-15  
-**Línea base:** Hydro `1.5.0` (Build 6) — Fases 0–7 + P1–P3 (`109/109` tests en `19` suites; targets `Hydro`, `HydroWatch`, `HydroWidget`, `HydroWatchWidget`, `HydroTests`)  
+**Línea base:** Hydro `1.6.0` (Build 7) — Fases 0–7 + P1–P4 (`115/115` tests en `20` suites; targets `Hydro`, `HydroWatch`, `HydroWidget`, `HydroWatchWidget`, `HydroTests`)  
 **Documento relacionado:** [PROJECT_STATUS.md](../PROJECT_STATUS.md) · [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ---
@@ -13,7 +13,7 @@
 | **P1** | Complicaciones y Smart Stack en Apple Watch *(🟢 Completado)* | `HydroWatchWidget`, `HydroWatch`, `HydroWidgetData.swift`, `HydroWatchIntents.swift`, `Hydro.xcodeproj` | watchOS 10+, `WidgetKit`, `AppIntents`, App Group `group.com.ferrandini.hydro.app` |
 | **P2** | Sincronización de recipientes personalizados iPhone ↔ Apple Watch *(🟢 Completado)* | `CustomContainer.swift`, `WatchSyncPayload.swift`, `WatchSyncManager.swift`, `HydrationService.swift`, `WatchContentView.swift`, `WatchSettingsView.swift` | Extensión retrocompatible `WatchCustomContainerDTO` + `PendingSyncOperation.containerCatalog` sobre `WCSession` (`HydroSchemaV2` sin cambios) |
 | **P3** | Meta diaria adaptativa por entrenamiento y clima *(🟢 Completado)* | `AdaptiveGoalEngine.swift`, `WeatherContextService.swift`, `AdaptiveGoalCoordinator.swift`, `HealthKitService.swift`, `AdaptiveGoalSettingsView.swift`, `HydrationInsightCard.swift` | HealthKit (`HKWorkout`), `WeatherKit` + `CoreLocation` (`kCLLocationAccuracyKilometer`, opt-in estricto), entitlements `com.apple.developer.weatherkit` |
-| **P4** | Exportación de datos (CSV / JSON) y copia/sincronización en iCloud (CloudKit) | `HydroSchema.swift`, `HydrationService.swift`, nuevo `DataExportService`, `SettingsView.swift` (`Data Management`), `Hydro.entitlements` | `CloudKit` (comprobación estricta de restricciones SwiftData), SwiftUI `fileExporter` / `ShareLink` |
+| **P4** | Exportación de datos (CSV / JSON) y copia/sincronización en iCloud (CloudKit) *(🟢 Completado)* | `DataExportService.swift`, `CloudKitSyncService.swift`, `DataBackupView.swift`, `HydroSchema.swift`, `WaterLog.swift`, `CustomContainer.swift`, `Hydro.entitlements` | `CloudKit` (`iCloud.com.ferrandini.hydro.app`, opt-in con fallback local), `UniformTypeIdentifiers` (`.fileExporter` / `ShareLink` / `.fileImporter`) |
 | **P5** | Soporte dual de unidades (`ml` / `L` / `fl oz`) y modo StandBy | `HydroWidgetData.swift`, `WaterLog.swift`, `HydrationCalculator.swift`, `HydroWidgetView.swift`, vistas iOS/Watch | `HydroWidgetStore.sharedDefaults()` (`group.com.ferrandini.hydro.app`), iOS 17+ `WidgetKit` |
 
 ---
@@ -127,11 +127,11 @@ Ampliar la sección `Data Management` de `SettingsView` con capacidades portable
 - **Evitar bucles con HealthKit y WatchSync:** Las importaciones remotas recibidas desde CloudKit no deben re-disparar exportaciones duplicadas a HealthKit ni generar tormentas de notificaciones en `ReminderNotificationManager`.
 - **Seguridad en exportación CSV:** Escapar correctamente comillas, comas, saltos de línea y prevenir CSV formula injection (`=`, `+`, `-`, `@` iniciales en nombres de `CustomContainer` personalizados) además de probar rendimiento con miles de registros fuera del hilo principal si es necesario.
 
-### Criterios de aceptación
-- [ ] Exportación CSV y JSON funcional desde `SettingsView` -> `Data Management`, generando archivos válidos (UTF-8, ISO-8601, escape correcto de nombres personalizados) verificables mediante tests unitarios en `HydroTests`.
-- [ ] `ModelContainer` compatible con `CloudKit` valida sin errores de esquema en runtime ni en desarrollo (`NSPersistentCloudKitContainer` schema validation), manteniendo intacto el acceso compartido desde `HydroWidget` y Siri `AppIntents`.
-- [ ] Migración desde Hydro `v2.0.0` local hacia iCloud habilitado no pierde ni duplica registros `WaterLog` o `CustomContainer` existentes.
-- [ ] Manejo limpio cuando el usuario no tiene sesión de iCloud activa o desactiva iCloud Drive/CloudKit (fallback local transparente sin bloqueo).
+### Criterios de aceptación *(Completados en código y tests automatizados; pendiente validación en dispositivo real con sesión iCloud activa)*
+- [x] Exportación CSV y JSON funcional desde `DataBackupView` (enlazada en `SettingsView` -> `Integrations` y `Data Management`) con selector `ExportTimeRange` (`.allTime`, `.last30Days`, `.last12Months`), `.fileExporter` + `ShareLink`, más importación `.fileImporter` (`importJSONBackup`) con fusión idempotente libre de duplicados (`DataExportService`).
+- [x] Todos los atributos no opcionales de `WaterLog` y `CustomContainer` disponen de valores por defecto y cero `@Attribute(.unique)`, manteniendo compatibilidad con `HydroSchemaV2`, `HydroWidget` y Siri `AppIntents` (`canAttemptCloudKitInCurrentProcess` fuerza `.none` en extensiones/watchOS).
+- [x] `HydroModelContainerFactory` mantiene intactas la migración e incorporación legacy (`default.store` → `Hydro.store`, `.v1backup`) antes/junto con CloudKit y nunca pierde ni duplica registros.
+- [x] Si CloudKit no puede inicializarse (sin sesión iCloud, sin provisioning o en simulador/tests), `makeAppContainer` degrada automáticamente a `cloudKitDatabase: .none` sobre el mismo `Hydro.store` (`didFallbackFromCloudKit`), y `CloudKitSyncService` gestiona opt-in (`hydro.icloud.syncEnabled.v1`), `accountState` y `requiresRestartToApply` (`HydroTests/DataExportAndCloudKitTests.swift`, `479` claves `en`/`es`, `115/115` tests en `20` suites).
 
 ---
 
@@ -170,4 +170,4 @@ Adaptar la presentación y entrada de datos a preferencias métricas e imperiale
 - **Sin regresiones en migración ni datos existentes:** Toda evolución de esquema (`HydroSchemaV3` o superior) debe integrarse en `HydroMigrationPlan` manteniendo la incorporación no destructiva de `HydroModelContainerFactory` y las pruebas de `HydroMigrationTests`.
 - **Concurrencia estricta Swift 6:** Compilación limpia bajo `swift build -Xswiftc -strict-concurrency=complete` sin introducir warnings de aislamiento o data races.
 - **Localización bilingüe completa:** Todas las nuevas cadenas visibles y frases de Siri/widgets deben añadirse en inglés y español en `Hydro/Localizable.xcstrings` (y `.strings` cuando aplique) y validarse con `xcrun xcstringstool compile --dry-run`.
-- **Cobertura automatizada:** Cada iniciativa debe incorporar tests deterministas en `HydroTests/` ejecutables vía `swift test` (manteniendo el 100% de suite verde sobre la línea base actual `109/109`).
+- **Cobertura automatizada:** Cada iniciativa debe incorporar tests deterministas en `HydroTests/` ejecutables vía `swift test` (manteniendo el 100% de suite verde sobre la línea base actual `115/115`).

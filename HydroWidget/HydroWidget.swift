@@ -64,7 +64,7 @@ struct HydroTimelineProvider: TimelineProvider {
         HydroWidgetStore.migrateSharedPreferencesIfNeeded(to: sharedDefaults)
 
         if let sharedURL = HydroModelContainerFactory.sharedStoreURL() {
-            let (container, loadError) = HydroModelContainerFactory.makeSharedAppContainer(customStoreURL: sharedURL)
+            let (container, loadError, _) = HydroModelContainerFactory.makeSharedAppContainer(customStoreURL: sharedURL)
             if loadError == nil {
                 let service = HydrationService(
                     modelContext: container.mainContext,

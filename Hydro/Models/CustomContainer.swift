@@ -5,13 +5,13 @@ import SwiftUI
 /// User-configurable or seeded hydration container preset persisted in SwiftData.
 @Model
 final class CustomContainer: Identifiable {
-    var id: UUID
-    var name: String
-    var amountMl: Double
-    var icon: String
-    var colorHex: String
-    var sortOrder: Int
-    var isActive: Bool
+    var id: UUID = UUID()
+    var name: String = ""
+    var amountMl: Double = 250.0
+    var icon: String = "drop.fill"
+    var colorHex: String = "#007AE6"
+    var sortOrder: Int = 0
+    var isActive: Bool = true
     var presetKey: String?
 
     init(

@@ -36,6 +36,7 @@
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
+		<string>remote-notification</string>
 	</array>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Hydro reads dietary water intake from Apple Health on your device to avoid duplicates and reflect water logged in other apps.</string>

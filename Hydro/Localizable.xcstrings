@@ -1387,6 +1387,22 @@
         }
       }
     },
+    "All History": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All History"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo el historial"
+          }
+        }
+      }
+    },
     "All hydration logs remain stored locally in SwiftData on your device with zero external servers or tracking.": {
       "extractionState": "manual",
       "localizations": {
@@ -1794,6 +1810,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Automatización y límites"
+          }
+        }
+      }
+    },
+    "Backup version %lld is not supported by this version of Hydro.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup version %lld is not supported by this version of Hydro."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La versión de copia %lld no es compatible con esta versión de Hydro."
           }
         }
       }
@@ -3054,6 +3086,22 @@
         }
       }
     },
+    "Entries Included": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entries Included"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registros incluidos"
+          }
+        }
+      }
+    },
     "Entry Details": {
       "localizations": {
         "en": {
@@ -3147,6 +3195,118 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esperado ahora"
+          }
+        }
+      }
+    },
+    "Export & Backup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export & Backup"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar y copia"
+          }
+        }
+      }
+    },
+    "Export CSV": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export CSV"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar CSV"
+          }
+        }
+      }
+    },
+    "Export Complete": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Complete"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportación completada"
+          }
+        }
+      }
+    },
+    "Export Failed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Failed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error al exportar"
+          }
+        }
+      }
+    },
+    "Export History": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export History"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar historial"
+          }
+        }
+      }
+    },
+    "Export JSON Backup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export JSON Backup"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar copia JSON"
+          }
+        }
+      }
+    },
+    "Export Range": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Range"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rango de exportación"
           }
         }
       }
@@ -3711,6 +3871,86 @@
         }
       }
     },
+    "Import Complete": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import Complete"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importación completada"
+          }
+        }
+      }
+    },
+    "Import Failed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import Failed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error al importar"
+          }
+        }
+      }
+    },
+    "Import JSON Backup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import JSON Backup"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar copia JSON"
+          }
+        }
+      }
+    },
+    "Imported %lld logs and %lld containers. Skipped %lld duplicate logs.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imported %lld logs and %lld containers. Skipped %lld duplicate logs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importados %lld registros y %lld recipientes. Omitidos %lld registros duplicados."
+          }
+        }
+      }
+    },
+    "Imports missing logs and custom containers from a Hydro JSON backup without overwriting or duplicating existing data.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imports missing logs and custom containers from a Hydro JSON backup without overwriting or duplicating existing data."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importa registros y recipientes faltantes desde una copia JSON de Hydro sin sobrescribir ni duplicar tus datos actuales."
+          }
+        }
+      }
+    },
     "Inactive": {
       "extractionState": "manual",
       "localizations": {
@@ -3923,6 +4163,22 @@
         }
       }
     },
+    "Last Remote Sync": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last Remote Sync"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última sincronización remota"
+          }
+        }
+      }
+    },
     "Last Sync": {
       "localizations": {
         "en": {
@@ -3968,6 +4224,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Horas pico aprendidas"
+          }
+        }
+      }
+    },
+    "Local Fallback": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local Fallback"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo local"
           }
         }
       }
@@ -4595,6 +4867,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aún no hay registros de hidratación."
+          }
+        }
+      }
+    },
+    "No iCloud Account": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No iCloud Account"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin cuenta de iCloud"
           }
         }
       }
@@ -5311,6 +5599,22 @@
         }
       }
     },
+    "Refresh iCloud Status": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh iCloud Status"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar estado de iCloud"
+          }
+        }
+      }
+    },
     "Remaining Water": {
       "extractionState": "manual",
       "localizations": {
@@ -5506,6 +5810,70 @@
         }
       }
     },
+    "Restart Hydro to apply your iCloud Sync change.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart Hydro to apply your iCloud Sync change."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinicia Hydro para aplicar el cambio de sincronización con iCloud."
+          }
+        }
+      }
+    },
+    "Restart Required": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart Required"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requiere reinicio"
+          }
+        }
+      }
+    },
+    "Restore Backup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Backup"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar copia"
+          }
+        }
+      }
+    },
+    "Restricted": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restricted"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restringido"
+          }
+        }
+      }
+    },
     "Resume Reminders": {
       "localizations": {
         "en": {
@@ -5550,6 +5918,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Guardar"
+          }
+        }
+      }
+    },
+    "Save to Files or iCloud Drive, or share your hydration records as RFC 4180 CSV or a full JSON backup.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save to Files or iCloud Drive, or share your hydration records as RFC 4180 CSV or a full JSON backup."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda en Archivos o iCloud Drive, o comparte tus registros de hidratación en formato CSV RFC 4180 o copia JSON completa."
+          }
+        }
+      }
+    },
+    "Saved %@ successfully.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved %@ successfully."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ guardado correctamente."
           }
         }
       }
@@ -5667,6 +6067,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ajustes"
+          }
+        }
+      }
+    },
+    "Share CSV": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share CSV"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir CSV"
+          }
+        }
+      }
+    },
+    "Share JSON Backup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share JSON Backup"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir copia JSON"
           }
         }
       }
@@ -6013,6 +6445,22 @@
         }
       }
     },
+    "Status Unknown": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status Unknown"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado desconocido"
+          }
+        }
+      }
+    },
     "Suggested Boost": {
       "localizations": {
         "en": {
@@ -6160,6 +6608,22 @@
         }
       }
     },
+    "Temporarily Unavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temporarily Unavailable"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temporalmente no disponible"
+          }
+        }
+      }
+    },
     "The recommended daily water intake is approximately 2,000 ml for adults, varying with activity level and climate.": {
       "localizations": {
         "en": {
@@ -6172,6 +6636,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "La ingesta diaria de agua recomendada es de aproximadamente 2,000 ml para adultos, variando según el nivel de actividad y el clima."
+          }
+        }
+      }
+    },
+    "The selected file is not a valid Hydro JSON backup.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The selected file is not a valid Hydro JSON backup."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo seleccionado no es una copia JSON válida de Hydro."
           }
         }
       }
@@ -6700,6 +7180,22 @@
         }
       }
     },
+    "When enabled, Hydro syncs your water logs and custom containers across your Apple devices using your private, encrypted Apple iCloud database.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When enabled, Hydro syncs your water logs and custom containers across your Apple devices using your private, encrypted Apple iCloud database."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando está activado, Hydro sincroniza tus registros y recipientes personalizados entre tus dispositivos Apple usando tu base de datos privada y cifrada de iCloud."
+          }
+        }
+      }
+    },
     "Whenever you have a moment, a glass of water will gently help you catch up.": {
       "localizations": {
         "en": {
@@ -7136,6 +7632,102 @@
           "stringUnit": {
             "state": "translated",
             "value": "días"
+          }
+        }
+      }
+    },
+    "iCloud & Backups": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud & Backups"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud y copias"
+          }
+        }
+      }
+    },
+    "iCloud Account": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud Account"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta de iCloud"
+          }
+        }
+      }
+    },
+    "iCloud Available": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud Available"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud disponible"
+          }
+        }
+      }
+    },
+    "iCloud Sync": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud Sync"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronización con iCloud"
+          }
+        }
+      }
+    },
+    "iCloud Sync (CloudKit)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud Sync (CloudKit)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronización iCloud (CloudKit)"
+          }
+        }
+      }
+    },
+    "iCloud Sync could not be activated on this launch. Hydro safely opened your local device database with zero data loss.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud Sync could not be activated on this launch. Hydro safely opened your local device database with zero data loss."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo activar la sincronización con iCloud en este inicio. Hydro abrió tu base de datos local de forma segura sin pérdida de datos."
           }
         }
       }

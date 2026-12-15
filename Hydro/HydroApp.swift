@@ -18,7 +18,12 @@ struct HydroApp: App {
 
     init() {
         HydroWidgetStore.migrateSharedPreferencesIfNeeded()
-        let (container, _) = HydroModelContainerFactory.makeSharedAppContainer(defaults: HydroWidgetStore.sharedDefaults())
+        let sharedDefaults = HydroWidgetStore.sharedDefaults()
+        let cloudKitRequested = CloudKitSyncService.isEnabledInDefaults(sharedDefaults)
+        let (container, _, didFallbackFromCloudKit) = HydroModelContainerFactory.makeSharedAppContainer(
+            defaults: sharedDefaults,
+            cloudKitSyncEnabled: cloudKitRequested
+        )
         self.sharedModelContainer = container
         WatchSyncManager.shared.configure(modelContainer: container)
         WatchSyncManager.shared.activate()
@@ -32,6 +37,11 @@ struct HydroApp: App {
         ReminderNotificationManager.shared.registerCategoriesAndDelegate()
         HealthKitService.shared.configure(modelContainer: container, hydrationService: service)
         AdaptiveGoalCoordinator.shared.configure(hydrationService: service)
+        CloudKitSyncService.shared.configure(
+            modelContainer: container,
+            activeCloudKitEnabled: cloudKitRequested,
+            didFallbackFromCloudKit: didFallbackFromCloudKit
+        )
         #if canImport(AppIntents)
         HydroShortcutsProvider.updateAppShortcutParameters()
         #endif
@@ -44,6 +54,7 @@ struct HydroApp: App {
                     .environmentObject(hydrationService)
                     .environmentObject(reminderManager)
                     .environmentObject(AdaptiveGoalCoordinator.shared)
+                    .environmentObject(CloudKitSyncService.shared)
                     .defaultAppStorage(HydroWidgetStore.sharedDefaults())
 
                 if showingSplashScreen {
@@ -109,6 +120,9 @@ struct MainTabView: View {
                 await HealthKitService.shared.syncNow()
             }
             await AdaptiveGoalCoordinator.shared.refreshIfEnabled()
+            if CloudKitSyncService.shared.isEnabled {
+                await CloudKitSyncService.shared.refreshAccountState()
+            }
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
@@ -120,6 +134,9 @@ struct MainTabView: View {
                         await HealthKitService.shared.syncNow()
                     }
                     await AdaptiveGoalCoordinator.shared.refreshIfEnabled()
+                    if CloudKitSyncService.shared.isEnabled {
+                        await CloudKitSyncService.shared.refreshAccountState()
+                    }
                 }
             } else if newPhase == .background {
                 #if !SWIFT_PACKAGE && os(iOS) && canImport(BackgroundTasks)
@@ -139,4 +156,5 @@ struct MainTabView: View {
         .environmentObject(service)
         .environmentObject(ReminderNotificationManager.shared)
         .environmentObject(AdaptiveGoalCoordinator.shared)
+        .environmentObject(CloudKitSyncService.shared)
 }

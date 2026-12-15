@@ -9,7 +9,7 @@ struct HydroWatchApp: App {
 
     init() {
         HydroWidgetStore.migrateSharedPreferencesIfNeeded()
-        let (container, _) = HydroModelContainerFactory.makeSharedAppContainer(defaults: HydroWidgetStore.sharedDefaults())
+        let (container, _, _) = HydroModelContainerFactory.makeSharedAppContainer(defaults: HydroWidgetStore.sharedDefaults())
         self.sharedModelContainer = container
         WatchSyncManager.shared.configure(modelContainer: container)
         WatchSyncManager.shared.activate()

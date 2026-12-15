@@ -11,6 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.6.0] - 2026-12-15
+
+### Added
+- **CSV/JSON Export, JSON Backup Restore & Opt-In iCloud CloudKit Sync (`DataExportService`, `CloudKitSyncService`, `DataBackupView`, Backlog P4)**:
+  - Added property-level defaults to all non-optional attributes in `WaterLog` and `CustomContainer` (zero `@Attribute(.unique)`, preserving `HydroSchemaV2`), added `iCloud.com.ferrandini.hydro.app` CloudKit entitlements in `Hydro/Hydro.entitlements` and `"remote-notification"` in `Hydro/Info.plist`, and updated `HydroModelContainerFactory` (`cloudKitSyncEnabled: Bool = false`, `canAttemptCloudKitInCurrentProcess`, returning `(container, loadError, didFallbackFromCloudKit)`) so CloudKit failures automatically fall back to `.none` on the exact same `Hydro.store` disk URL without data loss.
+  - Added `Hydro/Sync/CloudKitSyncService.swift` (`CloudKitAccountState`, `CloudKitClientProtocol`, `SystemCloudKitClient` / `NoopCloudKitClient`, `hydro.icloud.syncEnabled.v1` added to `HydroWidgetStore.sharedPreferenceKeys`, `requiresRestartToApply`, `didFallbackToLocalStore`, passive `NSPersistentStoreRemoteChangeNotification` widget refresh) wired in `HydroApp.swift`.
+  - Added `Hydro/Services/DataExportService.swift` (`ExportTimeRange`, `HydroBackupDocument`, `BackupImportResult`, RFC 4180 CSV export with formula-injection neutralization for leading `=`, `+`, `-`, `@`, `\t`, `\r`, JSON export, duplicate-free `importJSONBackup` validating `> 0 && <= 5000 ml`, and `HydroExportDocument` `FileDocument`) plus `Hydro/Views/DataBackupView.swift` linked from `SettingsView` (`Integrations` & `Data Management`).
+  - Added 37 `en` + `es` catalog entries (`479` total entries in `Hydro/Localizable.xcstrings`) and `HydroTests/DataExportAndCloudKitTests.swift` (`MockCloudKitClient` + 6 tests; `115/115` passing tests across `20` suites).
+
+---
+
 ## [1.5.0] - 2026-12-15
 
 ### Added

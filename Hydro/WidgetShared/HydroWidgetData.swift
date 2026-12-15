@@ -181,7 +181,8 @@ enum HydroWidgetStore {
         "hydro.adaptiveGoal.autoApply.v1",
         "hydro.adaptiveGoal.appliedMl.v1",
         "hydro.adaptiveGoal.appliedDate.v1",
-        "hydro.adaptiveGoal.dismissedDate.v1"
+        "hydro.adaptiveGoal.dismissedDate.v1",
+        "hydro.icloud.syncEnabled.v1"
     ]
 
     static func sharedDefaults(suiteName: String = appGroupID) -> UserDefaults {

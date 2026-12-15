@@ -100,6 +100,7 @@ private struct RecoveredLegacyStoreData {
 /// incorporating legacy v1.x / unversioned SwiftData records on startup.
 enum HydroModelContainerFactory {
     static let appGroupID = "group.com.ferrandini.hydro.app"
+    static let cloudKitContainerIdentifier = "iCloud.com.ferrandini.hydro.app"
     private static let legacyMarkerPrefix = "hydro.legacyStore.incorporated.v2."
 
     /// Default non-App-Group SwiftData store path used by Hydro 1.x / early 2.0 installs.
@@ -283,10 +284,29 @@ enum HydroModelContainerFactory {
         )
     }
 
-    /// Builds a migrated `ModelContainer` using `HydroMigrationPlan`.
+    private enum CloudKitAvailabilityError: Error {
+        case unavailableInCurrentProcess
+    }
+
+    private static var canAttemptCloudKitInCurrentProcess: Bool {
+        #if HYDRO_WIDGET_EXTENSION || os(watchOS) || SWIFT_PACKAGE
+        return false
+        #else
+        guard let bundleID = Bundle.main.bundleIdentifier, !bundleID.isEmpty else {
+            return false
+        }
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
+            return false
+        }
+        return true
+        #endif
+    }
+
+    /// Builds a migrated `ModelContainer` using `HydroMigrationPlan` and optional private CloudKit sync.
     static func makeContainer(
         url: URL? = nil,
-        inMemory: Bool = false
+        inMemory: Bool = false,
+        cloudKitSyncEnabled: Bool = false
     ) throws -> ModelContainer {
         if inMemory && url == nil {
             let schema = Schema([WaterLog.self, CustomContainer.self])
@@ -294,12 +314,32 @@ enum HydroModelContainerFactory {
             return try ModelContainer(for: schema, configurations: [configuration])
         }
 
+        if cloudKitSyncEnabled && !canAttemptCloudKitInCurrentProcess {
+            throw CloudKitAvailabilityError.unavailableInCurrentProcess
+        }
+
         let schema = Schema(versionedSchema: HydroSchemaV2.self)
+        #if !HYDRO_WIDGET_EXTENSION && !os(watchOS)
+        let resolvedCloudKit: ModelConfiguration.CloudKitDatabase = cloudKitSyncEnabled
+            ? .private(cloudKitContainerIdentifier)
+            : .none
+        #else
+        let resolvedCloudKit: ModelConfiguration.CloudKitDatabase = .none
+        #endif
+
         let configuration: ModelConfiguration
         if let url {
-            configuration = ModelConfiguration(schema: schema, url: url)
+            configuration = ModelConfiguration(
+                schema: schema,
+                url: url,
+                cloudKitDatabase: resolvedCloudKit
+            )
         } else {
-            configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+            configuration = ModelConfiguration(
+                schema: schema,
+                isStoredInMemoryOnly: false,
+                cloudKitDatabase: resolvedCloudKit
+            )
         }
 
         return try ModelContainer(
@@ -311,6 +351,7 @@ enum HydroModelContainerFactory {
 
     /// Creates the app's persistent `ModelContainer`, migrating any pre-existing legacy store into the
     /// shared App Group container on iOS, incorporating stranded legacy rows if the App Group store already existed,
+    /// falling back gracefully to local `.none` storage if CloudKit initialization fails,
     /// and recovering safely from unversioned legacy stores.
     @MainActor
     static func makeSharedAppContainer(
@@ -318,8 +359,9 @@ enum HydroModelContainerFactory {
         customStoreURL: URL? = nil,
         legacyCandidates: [URL]? = nil,
         defaults: UserDefaults? = nil,
+        cloudKitSyncEnabled: Bool = false,
         fileManager: FileManager = .default
-    ) -> (container: ModelContainer, loadError: Error?) {
+    ) -> (container: ModelContainer, loadError: Error?, didFallbackFromCloudKit: Bool) {
         #if os(iOS) || os(watchOS)
         let targetURL = customStoreURL ?? sharedStoreURL(appGroupID: appGroupID, fileManager: fileManager)
         let candidates = legacyCandidates ?? legacyCandidateStoreURLs(appGroupID: appGroupID, fileManager: fileManager)
@@ -333,7 +375,11 @@ enum HydroModelContainerFactory {
             }
         }
 
-        let result = makeAppContainer(url: targetURL, fileManager: fileManager)
+        let result = makeAppContainer(
+            url: targetURL,
+            cloudKitSyncEnabled: cloudKitSyncEnabled,
+            fileManager: fileManager
+        )
         if customStoreURL == nil {
             _ = incorporateAllLegacyStoresIfNeeded(
                 into: result.container,
@@ -346,21 +392,51 @@ enum HydroModelContainerFactory {
         }
         return result
         #else
-        return makeAppContainer(url: customStoreURL, fileManager: fileManager)
+        return makeAppContainer(
+            url: customStoreURL,
+            cloudKitSyncEnabled: cloudKitSyncEnabled,
+            fileManager: fileManager
+        )
         #endif
     }
 
-    /// Creates the app's persistent `ModelContainer`, recovering unversioned v1.x stores onto a clean V2 disk store
-    /// without losing rows, and falling back to an in-memory store only as a last resort.
+    /// Creates the app's persistent `ModelContainer`, falling back cleanly to local `.none` if CloudKit fails,
+    /// recovering unversioned v1.x stores onto a clean V2 disk store without losing rows,
+    /// and falling back to an in-memory store only as a last resort.
     @MainActor
     static func makeAppContainer(
         url: URL? = nil,
+        cloudKitSyncEnabled: Bool = false,
         fileManager: FileManager = .default
-    ) -> (container: ModelContainer, loadError: Error?) {
+    ) -> (container: ModelContainer, loadError: Error?, didFallbackFromCloudKit: Bool) {
+        #if !HYDRO_WIDGET_EXTENSION && !os(watchOS)
+        let requestedCloudKit = cloudKitSyncEnabled
+        #else
+        let requestedCloudKit = false
+        #endif
+
         do {
-            let container = try makeContainer(url: url, inMemory: false)
-            return (container, nil)
+            let container = try makeContainer(
+                url: url,
+                inMemory: false,
+                cloudKitSyncEnabled: requestedCloudKit
+            )
+            return (container, nil, false)
         } catch {
+            var didFallbackFromCloudKit = false
+            #if !HYDRO_WIDGET_EXTENSION && !os(watchOS)
+            if requestedCloudKit {
+                didFallbackFromCloudKit = true
+                if let localContainer = try? makeContainer(
+                    url: url,
+                    inMemory: false,
+                    cloudKitSyncEnabled: false
+                ) {
+                    return (localContainer, nil, true)
+                }
+            }
+            #endif
+
             // Scenario C: If an unversioned/incompatible store exists at `url`, recover its rows non-destructively.
             let diskURL = url ?? legacyDefaultStoreURL(fileManager: fileManager)
             if let diskURL, fileManager.fileExists(atPath: diskURL.path),
@@ -368,9 +444,9 @@ enum HydroModelContainerFactory {
                 let backupURL = nextAvailableBackupURL(for: diskURL, fileManager: fileManager)
                 do {
                     try moveStoreWithSidecars(from: diskURL, to: backupURL, fileManager: fileManager)
-                    let freshContainer = try makeContainer(url: diskURL, inMemory: false)
+                    let freshContainer = try makeContainer(url: diskURL, inMemory: false, cloudKitSyncEnabled: false)
                     _ = mergeRecoveredData(recovered, into: freshContainer.mainContext)
-                    return (freshContainer, nil)
+                    return (freshContainer, nil, didFallbackFromCloudKit)
                 } catch {
                     // Restore backup if creating a clean V2 store failed, before falling back to memory
                     if !fileManager.fileExists(atPath: diskURL.path),
@@ -384,7 +460,7 @@ enum HydroModelContainerFactory {
             let fallbackConfig = ModelConfiguration(schema: fallbackSchema, isStoredInMemoryOnly: true)
             do {
                 let fallback = try ModelContainer(for: fallbackSchema, configurations: [fallbackConfig])
-                return (fallback, error)
+                return (fallback, error, didFallbackFromCloudKit)
             } catch {
                 preconditionFailure("Unable to initialize even an in-memory ModelContainer: \(error)")
             }

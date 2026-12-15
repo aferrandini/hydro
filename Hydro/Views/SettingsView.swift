@@ -11,6 +11,7 @@ struct SettingsView: View {
     @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var hydrationService: HydrationService
     @EnvironmentObject private var adaptiveGoalCoordinator: AdaptiveGoalCoordinator
+    @EnvironmentObject private var cloudKitSync: CloudKitSyncService
     @ObservedObject private var reminderManager = ReminderNotificationManager.shared
     @ObservedObject private var watchSyncManager = WatchSyncManager.shared
     @ObservedObject private var healthKitService = HealthKitService.shared
@@ -94,6 +95,9 @@ struct SettingsView: View {
                 await reminderManager.evaluateAndSchedule()
                 await healthKitService.refreshAuthorizationStatus()
                 await adaptiveGoalCoordinator.refreshPermissionsOnly()
+                if cloudKitSync.isEnabled {
+                    await cloudKitSync.refreshAccountState()
+                }
             }
             .onChange(of: dailyGoalMl) { _, newGoal in
                 adaptiveGoalCoordinator.recomputeForBaseGoalChange()
@@ -507,6 +511,24 @@ struct SettingsView: View {
                 }
             }
 
+            // iCloud Sync (Opt-in CloudKit)
+            NavigationLink {
+                DataBackupView()
+            } label: {
+                HStack {
+                    Label {
+                        Text(L10n.string("iCloud Sync"))
+                    } icon: {
+                        Image(systemName: "icloud.fill")
+                            .foregroundStyle(Color.hydroBlue)
+                    }
+                    Spacer()
+                    Text(iCloudStatusLabel)
+                        .font(.subheadline)
+                        .foregroundStyle(iCloudStatusColor)
+                }
+            }
+
             HStack {
                 Label {
                     Text(L10n.string("Siri & Shortcuts"))
@@ -571,6 +593,17 @@ struct SettingsView: View {
                 Spacer()
                 Text("\(allLogs.count)")
                     .foregroundStyle(.secondary)
+            }
+
+            NavigationLink {
+                DataBackupView()
+            } label: {
+                Label {
+                    Text(L10n.string("Export & Backup"))
+                } icon: {
+                    Image(systemName: "externaldrive.badge.icloud")
+                        .foregroundStyle(Color.hydroBlue)
+                }
             }
 
             Button(role: .destructive) {
@@ -669,6 +702,29 @@ struct SettingsView: View {
         case .notDetermined, .unavailable:
             return .secondary
         }
+    }
+
+    private var iCloudStatusLabel: String {
+        if !cloudKitSync.isEnabled {
+            return L10n.string("Off")
+        }
+        if cloudKitSync.requiresRestartToApply {
+            return L10n.string("Restart Required")
+        }
+        if cloudKitSync.didFallbackToLocalStore {
+            return L10n.string("Local Fallback")
+        }
+        return cloudKitSync.accountState.localizedLabel
+    }
+
+    private var iCloudStatusColor: Color {
+        if !cloudKitSync.isEnabled {
+            return .secondary
+        }
+        if cloudKitSync.requiresRestartToApply || cloudKitSync.didFallbackToLocalStore {
+            return .orange
+        }
+        return cloudKitSync.accountState == .available ? .green : .orange
     }
 
     private var adaptiveGoalStatusLabel: String {
@@ -775,4 +831,5 @@ struct SettingsView: View {
         .modelContainer(container)
         .environmentObject(service)
         .environmentObject(AdaptiveGoalCoordinator.shared)
+        .environmentObject(CloudKitSyncService.shared)
 }

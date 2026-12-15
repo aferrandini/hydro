@@ -60,7 +60,7 @@ enum HydroIntentExecutor {
     ) -> (container: ModelContainer, service: HydrationService) {
         let resolvedDefaults = defaults ?? HydroWidgetStore.sharedDefaults()
         HydroWidgetStore.migrateSharedPreferencesIfNeeded(to: resolvedDefaults)
-        let (container, _) = HydroModelContainerFactory.makeSharedAppContainer()
+        let (container, _, _) = HydroModelContainerFactory.makeSharedAppContainer()
         let service = makeService(modelContext: container.mainContext, defaults: resolvedDefaults)
         return (container, service)
     }
