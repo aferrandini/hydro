@@ -33,6 +33,33 @@ enum ContainerPresetAppEnum: String, AppEnum {
     }
 }
 
+/// AppEnum exposing supported input volume units (`ml` or US `fl oz`) to Siri & Shortcuts parameters.
+@available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
+enum VolumeInputUnitAppEnum: String, AppEnum {
+    case milliliters = "ml"
+    case fluidOuncesUS = "fl oz"
+
+    static var typeDisplayRepresentation: TypeDisplayRepresentation {
+        TypeDisplayRepresentation(name: LocalizedStringResource("Unit"))
+    }
+
+    static var caseDisplayRepresentations: [VolumeInputUnitAppEnum: DisplayRepresentation] {
+        [
+            .milliliters: DisplayRepresentation(title: LocalizedStringResource("Milliliters (ml)")),
+            .fluidOuncesUS: DisplayRepresentation(title: LocalizedStringResource("Fluid Ounces (fl oz)"))
+        ]
+    }
+
+    var inputUnit: IntakeInputUnit {
+        switch self {
+        case .milliliters:
+            return .milliliters
+        case .fluidOuncesUS:
+            return .fluidOuncesUS
+        }
+    }
+}
+
 /// Typed user-facing errors thrown by Hydro's App Intents.
 enum HydroIntentError: Error, LocalizedError, Equatable {
     case validation(HydrationValidationError)
@@ -87,6 +114,45 @@ enum HydroIntentExecutor {
             reloadWidgetsHandler: reloadWidgetsHandler
         )
         #endif
+    }
+
+    @discardableResult
+    static func logWater(
+        amount: Double,
+        unit: IntakeInputUnit? = nil,
+        containerType: String? = nil,
+        source: IntakeSource,
+        modelContext: ModelContext? = nil,
+        defaults: UserDefaults? = nil,
+        referenceDate: Date = .now,
+        locale: Locale = .current,
+        reloadWidgetsHandler: (() -> Void)? = nil
+    ) throws -> LogOutcome {
+        let resolvedDefaults = defaults ?? HydroWidgetStore.sharedDefaults()
+        let resolvedUnit = unit ?? HydrationVolumeFormatter.resolveInputUnit(
+            preference: HydroWidgetStore.preferredVolumeUnit(userDefaults: resolvedDefaults),
+            locale: locale
+        )
+        let amountMl: Double
+        switch resolvedUnit {
+        case .fluidOuncesUS:
+            if amount.isFinite {
+                amountMl = (HydrationVolumeFormatter.ml(fromFluidOunces: amount) * 10.0).rounded() / 10.0
+            } else {
+                amountMl = amount
+            }
+        case .milliliters:
+            amountMl = amount
+        }
+        return try logWater(
+            amountMl: amountMl,
+            containerType: containerType,
+            source: source,
+            modelContext: modelContext,
+            defaults: resolvedDefaults,
+            referenceDate: referenceDate,
+            reloadWidgetsHandler: reloadWidgetsHandler
+        )
     }
 
     @discardableResult
@@ -172,10 +238,39 @@ enum HydroIntentExecutor {
         )
     }
 
-    static func progressSummaryMessage(for snapshot: HydroWidgetSnapshot, locale: Locale? = nil) -> String {
+    static func progressSummaryMessage(
+        for snapshot: HydroWidgetSnapshot,
+        preference: VolumeUnitPreference? = nil,
+        locale: Locale? = nil
+    ) -> String {
+        let resolvedPreference = preference ?? HydroWidgetStore.preferredVolumeUnit()
+        let resolvedLocale = locale ?? .current
+        let displayUnit = HydrationVolumeFormatter.resolveDisplayUnit(
+            preference: resolvedPreference,
+            locale: resolvedLocale
+        )
+        let percent = snapshot.percentage(referenceDate: snapshot.updatedAt)
+
+        if displayUnit == .fluidOuncesUS {
+            let totalText = HydrationVolumeFormatter.format(
+                amountMl: snapshot.effectiveTotalMl(referenceDate: snapshot.updatedAt),
+                preference: .fluidOuncesUS,
+                locale: resolvedLocale
+            )
+            let goalText = HydrationVolumeFormatter.format(
+                amountMl: snapshot.dailyGoalMl,
+                preference: .fluidOuncesUS,
+                locale: resolvedLocale
+            )
+            if let pace = snapshot.paceStatus {
+                let paceTitle = pace.localizedTitle(locale: locale)
+                return L10n.string("You've logged \(totalText) of \(goalText) today (\(percent)%). Pace: \(paceTitle).", locale: locale)
+            }
+            return L10n.string("You've logged \(totalText) of \(goalText) today (\(percent)%).", locale: locale)
+        }
+
         let total = Int(snapshot.effectiveTotalMl(referenceDate: snapshot.updatedAt).rounded())
         let goal = Int(snapshot.dailyGoalMl.rounded())
-        let percent = snapshot.percentage(referenceDate: snapshot.updatedAt)
         if let pace = snapshot.paceStatus {
             let paceTitle = pace.localizedTitle(locale: locale)
             return L10n.string("You've logged \(total) of \(goal) ml today (\(percent)%). Pace: \(paceTitle).", locale: locale)
@@ -183,7 +278,40 @@ enum HydroIntentExecutor {
         return L10n.string("You've logged \(total) of \(goal) ml today (\(percent)%).", locale: locale)
     }
 
-    static func remainingSummaryMessage(for snapshot: HydroWidgetSnapshot, locale: Locale? = nil) -> String {
+    static func remainingSummaryMessage(
+        for snapshot: HydroWidgetSnapshot,
+        preference: VolumeUnitPreference? = nil,
+        locale: Locale? = nil
+    ) -> String {
+        let resolvedPreference = preference ?? HydroWidgetStore.preferredVolumeUnit()
+        let resolvedLocale = locale ?? .current
+        let displayUnit = HydrationVolumeFormatter.resolveDisplayUnit(
+            preference: resolvedPreference,
+            locale: resolvedLocale
+        )
+
+        if displayUnit == .fluidOuncesUS {
+            let totalText = HydrationVolumeFormatter.format(
+                amountMl: snapshot.effectiveTotalMl(referenceDate: snapshot.updatedAt),
+                preference: .fluidOuncesUS,
+                locale: resolvedLocale
+            )
+            if snapshot.isGoalReached(referenceDate: snapshot.updatedAt) {
+                return L10n.string("You've already reached your daily goal with \(totalText) logged today.", locale: locale)
+            }
+            let remainingText = HydrationVolumeFormatter.format(
+                amountMl: snapshot.remainingMl(referenceDate: snapshot.updatedAt),
+                preference: .fluidOuncesUS,
+                locale: resolvedLocale
+            )
+            let goalText = HydrationVolumeFormatter.format(
+                amountMl: snapshot.dailyGoalMl,
+                preference: .fluidOuncesUS,
+                locale: resolvedLocale
+            )
+            return L10n.string("You have \(remainingText) left to reach your \(goalText) daily goal.", locale: locale)
+        }
+
         let total = Int(snapshot.effectiveTotalMl(referenceDate: snapshot.updatedAt).rounded())
         if snapshot.isGoalReached(referenceDate: snapshot.updatedAt) {
             return L10n.string("You've already reached your daily goal with \(total) ml logged today.", locale: locale)
@@ -193,9 +321,34 @@ enum HydroIntentExecutor {
         return L10n.string("You have \(remaining) ml left to reach your \(goal) ml daily goal.", locale: locale)
     }
 
-    static func loggedConfirmationMessage(for outcome: LogOutcome, locale: Locale? = nil) -> String {
-        let total = Int(outcome.snapshot.effectiveTotalMl(referenceDate: outcome.snapshot.updatedAt).rounded())
+    static func loggedConfirmationMessage(
+        for outcome: LogOutcome,
+        preference: VolumeUnitPreference? = nil,
+        locale: Locale? = nil
+    ) -> String {
+        let resolvedPreference = preference ?? HydroWidgetStore.preferredVolumeUnit()
+        let resolvedLocale = locale ?? .current
+        let displayUnit = HydrationVolumeFormatter.resolveDisplayUnit(
+            preference: resolvedPreference,
+            locale: resolvedLocale
+        )
         let percent = outcome.snapshot.percentage(referenceDate: outcome.snapshot.updatedAt)
+
+        if displayUnit == .fluidOuncesUS {
+            let addedText = HydrationVolumeFormatter.format(
+                amountMl: Double(outcome.addedAmountMl),
+                preference: .fluidOuncesUS,
+                locale: resolvedLocale
+            )
+            let totalText = HydrationVolumeFormatter.format(
+                amountMl: outcome.snapshot.effectiveTotalMl(referenceDate: outcome.snapshot.updatedAt),
+                preference: .fluidOuncesUS,
+                locale: resolvedLocale
+            )
+            return L10n.string("Logged \(addedText) (\(outcome.containerDisplayName)). Today: \(totalText) (\(percent)%).", locale: locale)
+        }
+
+        let total = Int(outcome.snapshot.effectiveTotalMl(referenceDate: outcome.snapshot.updatedAt).rounded())
         return L10n.string("Logged \(outcome.addedAmountMl) ml (\(outcome.containerDisplayName)). Today: \(total) ml (\(percent)%).", locale: locale)
     }
 
@@ -315,36 +468,46 @@ struct Log750MlIntent: AppIntent {
     }
 }
 
-/// Logs a user-specified amount of water in milliliters via Siri or Shortcuts.
+/// Logs a user-specified amount of water in milliliters or US fluid ounces via Siri or Shortcuts.
 @available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
 struct LogCustomWaterIntent: AppIntent {
     static let title: LocalizedStringResource = LocalizedStringResource("Log Custom Water")
-    static let description = IntentDescription(LocalizedStringResource("Logs a custom water amount in milliliters in Hydro."))
+    static let description = IntentDescription(LocalizedStringResource("Logs a custom water amount in Hydro."))
     static let openAppWhenRun: Bool = false
 
     @Parameter(
-        title: LocalizedStringResource("Amount (ml)"),
-        requestValueDialog: IntentDialog(LocalizedStringResource("How many milliliters of water did you drink?"))
+        title: LocalizedStringResource("Amount"),
+        requestValueDialog: IntentDialog(LocalizedStringResource("How much water did you drink?"))
     )
     var amountMl: Double
+
+    @Parameter(title: LocalizedStringResource("Unit"))
+    var unit: VolumeInputUnitAppEnum?
 
     @Parameter(title: LocalizedStringResource("Container"), default: .custom)
     var container: ContainerPresetAppEnum
 
     init() {
         self.amountMl = 250
+        self.unit = nil
         self.container = .custom
     }
 
-    init(amountMl: Double, container: ContainerPresetAppEnum = .custom) {
+    init(
+        amountMl: Double,
+        container: ContainerPresetAppEnum = .custom,
+        unit: VolumeInputUnitAppEnum? = nil
+    ) {
         self.amountMl = amountMl
         self.container = container
+        self.unit = unit
     }
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let outcome = try HydroIntentExecutor.logWater(
-            amountMl: amountMl,
+            amount: amountMl,
+            unit: unit?.inputUnit,
             containerType: container.containerPreset.rawValue,
             source: .siri
         )

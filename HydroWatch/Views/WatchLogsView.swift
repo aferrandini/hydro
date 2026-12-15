@@ -4,6 +4,11 @@ import SwiftData
 /// Displays today's recorded hydration logs on Apple Watch with tap-to-edit and confirmed deletion.
 struct WatchLogsView: View {
     @EnvironmentObject private var hydrationService: HydrationService
+    @AppStorage(HydroWidgetStore.preferredVolumeUnitKey) private var preferredVolumeUnitRaw: String = VolumeUnitPreference.automatic.rawValue
+
+    private var volumeUnitPreference: VolumeUnitPreference {
+        VolumeUnitPreference(rawValue: preferredVolumeUnitRaw) ?? .automatic
+    }
 
     @Query private var todayLogs: [WaterLog]
 
@@ -66,7 +71,11 @@ struct WatchLogsView: View {
 
                                         Spacer()
 
-                                        Text(L10n.string("+\(Int(log.amountMl)) ml"))
+                                        Text(HydrationVolumeFormatter.format(
+                                            amountMl: log.amountMl,
+                                            preference: volumeUnitPreference,
+                                            signed: true
+                                        ))
                                             .font(.system(size: 13, weight: .bold, design: .rounded))
                                             .foregroundStyle(log.containerColor)
                                     }
@@ -83,7 +92,7 @@ struct WatchLogsView: View {
                             }
                         } header: {
                             let entriesLabel = L10n.string("\(filteredTodayLogs.count) entries")
-                            let totalLabel = L10n.string("\(Int(todayTotalMl)) ml")
+                            let totalLabel = HydrationVolumeFormatter.format(amountMl: todayTotalMl, preference: volumeUnitPreference)
                             Text("\(entriesLabel) · \(totalLabel)")
                         }
                     }

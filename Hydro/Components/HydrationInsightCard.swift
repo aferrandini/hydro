@@ -13,6 +13,11 @@ struct HydrationInsightCard: View {
     var onResetAdaptiveGoal: (() -> Void)? = nil
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @AppStorage(HydroWidgetStore.preferredVolumeUnitKey) private var preferredVolumeUnitRaw: String = VolumeUnitPreference.automatic.rawValue
+
+    private var volumeUnitPreference: VolumeUnitPreference {
+        VolumeUnitPreference(rawValue: preferredVolumeUnitRaw) ?? .automatic
+    }
 
     private var statusColor: Color {
         switch pace.status {
@@ -41,14 +46,11 @@ struct HydrationInsightCard: View {
     }
 
     private var formattedDelta: String {
-        let rounded = Int(pace.deltaMl.rounded())
-        if rounded > 0 {
-            return "+\(rounded) ml"
-        } else if rounded < 0 {
-            return "\(rounded) ml"
-        } else {
-            return "0 ml"
-        }
+        HydrationVolumeFormatter.format(
+            amountMl: pace.deltaMl.rounded(),
+            preference: volumeUnitPreference,
+            signed: true
+        )
     }
 
     private var lastIntakeDescription: String {
@@ -150,7 +152,7 @@ struct HydrationInsightCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     metricColumn(
                         title: L10n.string("Expected Now"),
-                        value: L10n.string("\(Int(pace.expectedMl.rounded())) ml"),
+                        value: HydrationVolumeFormatter.format(amountMl: pace.expectedMl, preference: volumeUnitPreference),
                         subtitle: formattedDelta,
                         subtitleColor: pace.deltaMl >= 0 ? .green : .secondary
                     )
@@ -175,7 +177,7 @@ struct HydrationInsightCard: View {
                 HStack(spacing: 12) {
                     metricColumn(
                         title: L10n.string("Expected Now"),
-                        value: L10n.string("\(Int(pace.expectedMl.rounded())) ml"),
+                        value: HydrationVolumeFormatter.format(amountMl: pace.expectedMl, preference: volumeUnitPreference),
                         subtitle: formattedDelta,
                         subtitleColor: pace.deltaMl >= 0 ? .green : .secondary
                     )
@@ -220,7 +222,12 @@ struct HydrationInsightCard: View {
                 Image(systemName: "flame.fill")
                     .font(.caption)
                     .foregroundStyle(.orange)
-                Text(L10n.string("Suggested Boost: +\(Int(adaptive.suggestedAdjustmentMl)) ml"))
+                let suggestedText = HydrationVolumeFormatter.format(
+                    amountMl: adaptive.suggestedAdjustmentMl,
+                    preference: volumeUnitPreference,
+                    signed: true
+                )
+                Text(L10n.string("Suggested Boost: \(suggestedText)"))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.primary)
                 Spacer()
@@ -270,9 +277,18 @@ struct HydrationInsightCard: View {
                 .font(.caption)
                 .foregroundStyle(.orange)
             VStack(alignment: .leading, spacing: 1) {
-                Text(L10n.string("Adaptive Goal Active: +\(Int(adaptive.appliedAdjustmentMl)) ml"))
+                let appliedText = HydrationVolumeFormatter.format(
+                    amountMl: adaptive.appliedAdjustmentMl,
+                    preference: volumeUnitPreference,
+                    signed: true
+                )
+                let baseText = HydrationVolumeFormatter.format(
+                    amountMl: adaptive.baseGoalMl,
+                    preference: volumeUnitPreference
+                )
+                Text(L10n.string("Adaptive Goal Active: \(appliedText)"))
                     .font(.caption.weight(.semibold))
-                Text(L10n.string("Base \(Int(adaptive.baseGoalMl)) ml · Resets at 00:00"))
+                Text(L10n.string("Base \(baseText) · Resets at 00:00"))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -293,17 +309,19 @@ struct HydrationInsightCard: View {
     private func adaptiveBreakdown(for adaptive: AdaptiveGoalEvaluation) -> String {
         var parts: [String] = []
         if adaptive.workoutBonusMl > 0 {
-            parts.append(L10n.string("+\(Int(adaptive.workoutBonusMl)) ml Workout"))
+            let text = HydrationVolumeFormatter.format(amountMl: adaptive.workoutBonusMl, preference: volumeUnitPreference, signed: true)
+            parts.append(L10n.string("\(text) Workout"))
         }
         if adaptive.weatherBonusMl > 0 {
-            parts.append(L10n.string("+\(Int(adaptive.weatherBonusMl)) ml Heat"))
+            let text = HydrationVolumeFormatter.format(amountMl: adaptive.weatherBonusMl, preference: volumeUnitPreference, signed: true)
+            parts.append(L10n.string("\(text) Heat"))
         }
         return parts.joined(separator: " · ")
     }
 
     private var accessibilitySummary: String {
         var parts = [
-            "\(L10n.string("Expected Now")): \(L10n.string("\(Int(pace.expectedMl.rounded())) ml")), \(formattedDelta)",
+            "\(L10n.string("Expected Now")): \(HydrationVolumeFormatter.accessibleVolume(amountMl: pace.expectedMl, preference: volumeUnitPreference)), \(formattedDelta)",
             "\(L10n.string("Last Intake")): \(lastIntakeDescription)"
         ]
         if prediction.status == .predicted, let eta = prediction.predictedCompletionDate {

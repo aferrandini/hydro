@@ -7,6 +7,11 @@ import Charts
 struct HistoryView: View {
     @EnvironmentObject private var hydrationService: HydrationService
     @AppStorage("dailyGoalMl") private var dailyGoalMl: Double = 2000.0
+    @AppStorage(HydroWidgetStore.preferredVolumeUnitKey) private var preferredVolumeUnitRaw: String = VolumeUnitPreference.automatic.rawValue
+
+    private var volumeUnitPreference: VolumeUnitPreference {
+        VolumeUnitPreference(rawValue: preferredVolumeUnitRaw) ?? .automatic
+    }
 
     @Query(sort: \WaterLog.timestamp, order: .reverse)
     private var allLogs: [WaterLog]
@@ -163,7 +168,8 @@ struct HistoryView: View {
                 }
             } message: {
                 if let target = pendingDeleteLog {
-                    Text(L10n.string("Remove \(Int(target.amountMl)) ml (\(target.localizedContainerName))?"))
+                    let amountText = HydrationVolumeFormatter.format(amountMl: target.amountMl, preference: volumeUnitPreference)
+                    Text(L10n.string("Remove \(amountText) (\(target.localizedContainerName))?"))
                 }
             }
         }
@@ -214,7 +220,8 @@ struct HistoryView: View {
                     Text(chartTitle)
                         .font(.headline)
 
-                    Text(L10n.string("Goal: \(Int(dailyGoalMl)) ml / day"))
+                    let goalText = HydrationVolumeFormatter.format(amountMl: dailyGoalMl, preference: volumeUnitPreference)
+                    Text(L10n.string("Goal: \(goalText) / day"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -242,7 +249,7 @@ struct HistoryView: View {
                         AxisTick()
                         if let ml = value.as(Double.self) {
                             AxisValueLabel {
-                                Text(L10n.string("\(Int(ml)) ml"))
+                                Text(HydrationVolumeFormatter.format(amountMl: ml, preference: volumeUnitPreference, compact: true))
                                     .font(.caption2)
                             }
                         }
@@ -252,7 +259,7 @@ struct HistoryView: View {
                 .padding(.top, 8)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(chartTitle)
-                .accessibilityValue("\(chartGoalBadgeText). \(L10n.string("Goal: \(Int(dailyGoalMl)) ml / day"))")
+                .accessibilityValue("\(chartGoalBadgeText). \(L10n.string("Goal: \(HydrationVolumeFormatter.format(amountMl: dailyGoalMl, preference: volumeUnitPreference)) / day"))")
 
             // Legend distinguishing Goal Met, Below Goal, and No Data
             HStack(spacing: 14) {
@@ -295,7 +302,11 @@ struct HistoryView: View {
                                 .font(.system(size: 9, weight: .medium, design: .rounded))
                                 .foregroundStyle(.tertiary)
                         } else if item.totalMl > 0 {
-                            Text("\(Int(item.totalMl))")
+                            Text(HydrationVolumeFormatter.displayParts(
+                                amountMl: item.totalMl,
+                                preference: volumeUnitPreference,
+                                compact: true
+                            ).valueText)
                                 .font(.system(size: 9, weight: .bold, design: .rounded))
                                 .foregroundStyle(.secondary)
                         }
@@ -369,7 +380,8 @@ struct HistoryView: View {
             .foregroundStyle(Color.red.opacity(0.6))
             .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
             .annotation(position: .top, alignment: .trailing) {
-                Text(L10n.string("Goal \(Int(dailyGoalMl)) ml"))
+                let goalText = HydrationVolumeFormatter.format(amountMl: dailyGoalMl, preference: volumeUnitPreference)
+                Text(L10n.string("Goal \(goalText)"))
                     .font(.caption2)
                     .fontWeight(.bold)
                     .foregroundStyle(Color.red)
@@ -404,7 +416,10 @@ struct HistoryView: View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
             metricCard(
                 title: L10n.string("Active Avg"),
-                value: L10n.string("\(Int(statsSummary.averageMlPerActiveDay.rounded())) ml"),
+                value: HydrationVolumeFormatter.format(
+                    amountMl: statsSummary.averageMlPerActiveDay,
+                    preference: volumeUnitPreference
+                ),
                 subtitle: formattedComparison(statsSummary.weeklyComparison.deltaPercent, periodLabel: L10n.string("vs prev 7d")),
                 icon: "drop.degreesign.fill",
                 color: .hydroBlue
@@ -428,7 +443,10 @@ struct HistoryView: View {
 
             metricCard(
                 title: selectedPeriodAverageTitle,
-                value: L10n.string("\(Int(activeComparison.currentPeriodAverageMl.rounded())) ml"),
+                value: HydrationVolumeFormatter.format(
+                    amountMl: activeComparison.currentPeriodAverageMl,
+                    preference: volumeUnitPreference
+                ),
                 subtitle: formattedComparison(activeComparison.deltaPercent, periodLabel: selectedPeriodComparisonLabel),
                 icon: "chart.line.uptrend.xyaxis",
                 color: .hydroTeal
@@ -548,7 +566,7 @@ struct HistoryView: View {
                             .foregroundStyle(.green)
                     }
 
-                    Text(L10n.string("\(Int(dayTotal)) ml"))
+                    Text(HydrationVolumeFormatter.format(amountMl: dayTotal, preference: volumeUnitPreference))
                         .font(.system(size: 15, weight: .bold, design: .rounded))
                         .foregroundStyle(goalMet ? Color.green : Color.blue)
                 }
@@ -581,7 +599,11 @@ struct HistoryView: View {
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
 
-                                Text(L10n.string("+\(Int(log.amountMl)) ml"))
+                                Text(HydrationVolumeFormatter.format(
+                                    amountMl: log.amountMl,
+                                    preference: volumeUnitPreference,
+                                    signed: true
+                                ))
                                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                                     .foregroundStyle(.primary)
                             }
@@ -589,7 +611,7 @@ struct HistoryView: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("\(log.localizedContainerName), \(L10n.string("+\(Int(log.amountMl)) ml")), \(log.timestamp.formatted(date: .omitted, time: .shortened))")
+                        .accessibilityLabel("\(log.localizedContainerName), \(HydrationVolumeFormatter.format(amountMl: log.amountMl, preference: volumeUnitPreference, signed: true)), \(log.timestamp.formatted(date: .omitted, time: .shortened))")
                         .accessibilityHint(L10n.string("Double tap to edit entry"))
 
                         Button(role: .destructive) {
@@ -602,7 +624,7 @@ struct HistoryView: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(L10n.string("Delete log of \(Int(log.amountMl)) milliliters"))
+                        .accessibilityLabel(L10n.string("Delete log of \(HydrationVolumeFormatter.accessibleVolume(amountMl: log.amountMl, preference: volumeUnitPreference))"))
                     }
                     .padding(.horizontal, 14)
                     .padding(.vertical, 10)

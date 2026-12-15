@@ -5,6 +5,11 @@ import SwiftData
 struct WatchContentView: View {
     @EnvironmentObject private var hydrationService: HydrationService
     @AppStorage("dailyGoalMl") private var dailyGoalMl: Double = 2000.0
+    @AppStorage(HydroWidgetStore.preferredVolumeUnitKey) private var preferredVolumeUnitRaw: String = VolumeUnitPreference.automatic.rawValue
+
+    private var volumeUnitPreference: VolumeUnitPreference {
+        VolumeUnitPreference(rawValue: preferredVolumeUnitRaw) ?? .automatic
+    }
 
     @Query private var todayLogs: [WaterLog]
 
@@ -105,11 +110,20 @@ struct WatchContentView: View {
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(isGoalMet ? Color.green : Color.cyan)
 
-                Text("\(Int(todayTotalMl))")
+                let currentParts = HydrationVolumeFormatter.displayParts(
+                    amountMl: todayTotalMl,
+                    preference: volumeUnitPreference
+                )
+                let goalText = HydrationVolumeFormatter.format(
+                    amountMl: dailyGoalMl,
+                    preference: volumeUnitPreference
+                )
+
+                Text(currentParts.valueText)
                     .font(.system(size: 26, weight: .bold, design: .rounded))
                     .contentTransition(.numericText())
 
-                Text(L10n.string("/ \(Int(dailyGoalMl)) ml"))
+                Text("/ \(goalText)")
                     .font(.system(size: 11, weight: .medium, design: .rounded))
                     .foregroundStyle(.secondary)
 
@@ -122,7 +136,7 @@ struct WatchContentView: View {
         .padding(.top, 2)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(L10n.string("Daily hydration progress"))
-        .accessibilityValue(L10n.string("\(Int(todayTotalMl)) of \(Int(dailyGoalMl)) milliliters, \(percentage) percent"))
+        .accessibilityValue(L10n.string("\(HydrationVolumeFormatter.accessibleVolume(amountMl: todayTotalMl, preference: volumeUnitPreference)) of \(HydrationVolumeFormatter.accessibleVolume(amountMl: dailyGoalMl, preference: volumeUnitPreference)), \(percentage) percent"))
     }
 
     private var undoButton: some View {
@@ -134,7 +148,12 @@ struct WatchContentView: View {
                 Image(systemName: "arrow.uturn.backward")
                     .font(.caption2)
                 if let amount = hydrationService.lastAddedAmountMl {
-                    Text(L10n.string("Undo +\(Int(amount)) ml"))
+                    let amountText = HydrationVolumeFormatter.format(
+                        amountMl: amount,
+                        preference: volumeUnitPreference,
+                        signed: true
+                    )
+                    Text(L10n.string("Undo \(amountText)"))
                         .font(.caption2)
                         .fontWeight(.semibold)
                 } else {
@@ -166,7 +185,8 @@ struct WatchContentView: View {
     }
 
     private var remainingStatusBadge: some View {
-        Text(L10n.string("\(Int(remainingMl.rounded())) ml left"))
+        let remainingText = HydrationVolumeFormatter.format(amountMl: remainingMl, preference: volumeUnitPreference)
+        return Text(L10n.string("\(remainingText) left"))
             .font(.caption2.weight(.medium))
             .fontDesign(.rounded)
             .foregroundStyle(.secondary)
@@ -220,8 +240,15 @@ struct WatchContentView: View {
                 Image(systemName: container.icon)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(container.swiftUIColor)
-                Text("+\(Int(container.amountMl))")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                Text(HydrationVolumeFormatter.format(
+                    amountMl: container.amountMl,
+                    preference: volumeUnitPreference,
+                    signed: true,
+                    compact: true
+                ))
+                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                 Text(container.localizedName)
                     .font(.system(size: 10))
                     .foregroundStyle(.secondary)
@@ -232,7 +259,7 @@ struct WatchContentView: View {
         }
         .buttonStyle(.bordered)
         .tint(container.swiftUIColor)
-        .accessibilityLabel(L10n.string("Add \(Int(container.amountMl)) milliliters, \(container.localizedName)"))
+        .accessibilityLabel(L10n.string("Add \(HydrationVolumeFormatter.accessibleVolume(amountMl: container.amountMl, preference: volumeUnitPreference)), \(container.localizedName)"))
     }
 
     private func presetButton(amountMl: Double, preset: ContainerPreset) -> some View {
@@ -243,8 +270,15 @@ struct WatchContentView: View {
                 Image(systemName: preset.icon)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Color.cyan)
-                Text("+\(Int(amountMl))")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                Text(HydrationVolumeFormatter.format(
+                    amountMl: amountMl,
+                    preference: volumeUnitPreference,
+                    signed: true,
+                    compact: true
+                ))
+                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                 Text(preset.localizedName)
                     .font(.system(size: 10))
                     .foregroundStyle(.secondary)
@@ -255,7 +289,7 @@ struct WatchContentView: View {
         }
         .buttonStyle(.bordered)
         .tint(.blue)
-        .accessibilityLabel(L10n.string("Add \(Int(amountMl)) milliliters, \(preset.localizedName)"))
+        .accessibilityLabel(L10n.string("Add \(HydrationVolumeFormatter.accessibleVolume(amountMl: amountMl, preference: volumeUnitPreference)), \(preset.localizedName)"))
     }
 
     private func addWater(amountMl: Double, containerType: String, container: CustomContainer?) {

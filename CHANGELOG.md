@@ -11,6 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.7.0] - 2026-12-15
+
+### Added
+- **Dual Volume Units (`ml` / `L` / `fl oz`) & StandBy / Night Mode Widget Optimization (`HydrationVolumeFormatter`, `HydroWidgetView`, `HydroAppIntents`, Backlog P5)**:
+  - Added `Hydro/Services/HydrationVolumeFormatter.swift` (`VolumeUnitPreference`, `VolumeDisplayUnit`, `IntakeInputUnit`, exact `mlPerUSFluidOunce = 29.5735295625`, `Auto (System)` locale resolution, natural `fl oz` intake/goal bounds & presets, and VoiceOver accessible phrases) while keeping all persisted `WaterLog`/`CustomContainer`/Sync/`HealthKit`/`DataExportService` values canonically in `ml` and preserving metric `WaterLog.formattedAmount`.
+  - Synced `preferredVolumeUnit` across `HydroWidgetStore.sharedPreferenceKeys` (29 keys total), `WatchSyncPayload` (`preferredVolumeUnit`, `preferredVolumeUnitUpdatedAt`, `PendingSyncOperation.preferredVolumeUnit`), and `WatchSyncManager` / `WatchSyncMerger` with LWW timestamps and legacy payload compatibility.
+  - Updated all iOS & watchOS UI surfaces (`SettingsView`, `WatchSettingsView`, `CustomIntakeSheet`, `WatchCustomIntakeView`, `ContainersManagementView`, `QuickAddButton`, `ProgressRingView`, `ContentView`, `HydrationInsightCard`, `AdaptiveGoalSettingsView`, `HabitLearningInfoView`, `HistoryView`, `HistoryCalendarCard`, `HourlyDistributionCard`, `WatchContentView`, `WatchLogsView`, `HydroWatchWidgetView`), added optional `VolumeInputUnitAppEnum` to `LogCustomWaterIntent` + unit-aware Siri speech in `HydroAppIntents.swift`, and optimized `HydroWidgetView.swift` + `WaterGlassView.swift` for StandBy / Night Mode (`widgetRenderingMode`, `showsWidgetContainerBackground`, `.widgetAccentable()`, `.monospacedDigit()`).
+  - Added `en` + `es` translations (`521` total catalog entries in `Hydro/Localizable.xcstrings`) and `HydroTests/UnitSupportTests.swift` (`123/123` passing tests across `21` suites).
+
+---
+
 ## [1.6.0] - 2026-12-15
 
 ### Added

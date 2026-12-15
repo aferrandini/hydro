@@ -7,8 +7,13 @@ struct HistoryCalendarCard: View {
     let dailyGoalMl: Double
     var referenceDate: Date = .now
 
+    @AppStorage(HydroWidgetStore.preferredVolumeUnitKey) private var preferredVolumeUnitRaw: String = VolumeUnitPreference.automatic.rawValue
     @State private var displayedMonth: Date
     @State private var selectedDate: Date?
+
+    private var volumeUnitPreference: VolumeUnitPreference {
+        VolumeUnitPreference(rawValue: preferredVolumeUnitRaw) ?? .automatic
+    }
 
     private let calendar = Calendar.current
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 7)
@@ -188,7 +193,7 @@ struct HistoryCalendarCard: View {
             .accessibilityValue(
                 cell.status == .noData
                     ? DayCompletionStatus.noData.localizedTitle
-                    : "\(cell.status.localizedTitle), \(L10n.string("\(Int(cell.totalMl.rounded())) ml"))"
+                    : "\(cell.status.localizedTitle), \(HydrationVolumeFormatter.accessibleVolume(amountMl: cell.totalMl, preference: volumeUnitPreference))"
             )
             .accessibilityAddTraits(isSelected ? .isSelected : [])
         } else {
@@ -262,7 +267,7 @@ struct HistoryCalendarCard: View {
 
             if cell.logCount > 0 {
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(L10n.string("\(Int(cell.totalMl.rounded())) ml"))
+                    Text(HydrationVolumeFormatter.format(amountMl: cell.totalMl, preference: volumeUnitPreference))
                         .font(.caption.weight(.bold))
                         .fontDesign(.rounded)
                         .foregroundStyle(cell.status == .goalMet ? Color.green : Color.hydroBlue)

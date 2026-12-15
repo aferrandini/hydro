@@ -5,6 +5,7 @@ import SwiftData
 struct WatchCustomIntakeView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var hydrationService: HydrationService
+    @AppStorage(HydroWidgetStore.preferredVolumeUnitKey) private var preferredVolumeUnitRaw: String = VolumeUnitPreference.automatic.rawValue
 
     @Query(
         filter: #Predicate<CustomContainer> { $0.isActive },
@@ -40,6 +41,29 @@ struct WatchCustomIntakeView: View {
         editingLog != nil
     }
 
+    private var volumeUnitPreference: VolumeUnitPreference {
+        VolumeUnitPreference(rawValue: preferredVolumeUnitRaw) ?? .automatic
+    }
+
+    private var intakeInputUnit: IntakeInputUnit {
+        HydrationVolumeFormatter.resolveInputUnit(preference: volumeUnitPreference)
+    }
+
+    private var intakeBounds: HydrationVolumeFormatter.InputBounds {
+        HydrationVolumeFormatter.intakeInputBounds(preference: volumeUnitPreference)
+    }
+
+    private var amountInputBinding: Binding<Double> {
+        Binding(
+            get: {
+                HydrationVolumeFormatter.intakeInputValue(fromMl: amountMl, preference: volumeUnitPreference)
+            },
+            set: { newValue in
+                amountMl = HydrationVolumeFormatter.ml(fromIntakeInput: newValue, preference: volumeUnitPreference)
+            }
+        )
+    }
+
     private var selectedCustomContainer: CustomContainer? {
         if let selectedContainerID,
            let matchedByID = activeContainers.first(where: { $0.id == selectedContainerID }) {
@@ -61,12 +85,15 @@ struct WatchCustomIntakeView: View {
                     // Digital Crown & Step Controls
                     VStack(spacing: 4) {
                         HStack(alignment: .firstTextBaseline, spacing: 3) {
-                            Text("\(Int(amountMl))")
+                            Text(HydrationVolumeFormatter.formatInputNumber(
+                                HydrationVolumeFormatter.intakeInputValue(fromMl: amountMl, preference: volumeUnitPreference),
+                                inputUnit: intakeInputUnit
+                            ))
                                 .font(.system(size: 32, weight: .bold, design: .rounded))
                                 .foregroundStyle(Color.cyan)
                                 .contentTransition(.numericText())
 
-                            Text(L10n.string("ml"))
+                            Text(intakeBounds.unitLabel)
                                 .font(.system(size: 14, weight: .semibold, design: .rounded))
                                 .foregroundStyle(.secondary)
                         }
@@ -77,32 +104,32 @@ struct WatchCustomIntakeView: View {
 
                         HStack(spacing: 12) {
                             Button {
-                                adjustAmount(by: -50)
+                                adjustAmount(byInputSteps: -1)
                             } label: {
                                 Image(systemName: "minus")
                                     .font(.system(size: 14, weight: .bold))
                                     .frame(maxWidth: .infinity)
                             }
                             .buttonStyle(.bordered)
-                            .accessibilityLabel(L10n.string("Decrease by 50 ml"))
+                            .accessibilityLabel(intakeInputUnit == .fluidOuncesUS ? L10n.string("Decrease by 2 fl oz") : L10n.string("Decrease by 50 ml"))
 
                             Button {
-                                adjustAmount(by: 50)
+                                adjustAmount(byInputSteps: 1)
                             } label: {
                                 Image(systemName: "plus")
                                     .font(.system(size: 14, weight: .bold))
                                     .frame(maxWidth: .infinity)
                             }
                             .buttonStyle(.bordered)
-                            .accessibilityLabel(L10n.string("Increase by 50 ml"))
+                            .accessibilityLabel(intakeInputUnit == .fluidOuncesUS ? L10n.string("Increase by 2 fl oz") : L10n.string("Increase by 50 ml"))
                         }
                     }
                     .focusable(true)
                     .digitalCrownRotation(
-                        $amountMl,
-                        from: 50.0,
-                        through: HydrationCalculator.maxCustomSliderMl,
-                        by: 25.0,
+                        amountInputBinding,
+                        from: intakeBounds.range.lowerBound,
+                        through: intakeBounds.range.upperBound,
+                        by: intakeBounds.step,
                         sensitivity: .medium,
                         isContinuous: false,
                         isHapticFeedbackEnabled: true
@@ -223,8 +250,11 @@ struct WatchCustomIntakeView: View {
         .buttonStyle(.plain)
     }
 
-    private func adjustAmount(by delta: Double) {
-        amountMl = min(max(amountMl + delta, 50.0), HydrationCalculator.maxCustomSliderMl)
+    private func adjustAmount(byInputSteps steps: Double) {
+        let stepDelta = intakeInputUnit == .fluidOuncesUS ? 2.0 * steps : 50.0 * steps
+        let current = HydrationVolumeFormatter.intakeInputValue(fromMl: amountMl, preference: volumeUnitPreference)
+        let next = min(max(current + stepDelta, intakeBounds.range.lowerBound), intakeBounds.range.upperBound)
+        amountMl = HydrationVolumeFormatter.ml(fromIntakeInput: next, preference: volumeUnitPreference)
     }
 
     private func saveIntake() {

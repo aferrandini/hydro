@@ -6,6 +6,7 @@ struct CustomIntakeSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @EnvironmentObject private var hydrationService: HydrationService
+    @AppStorage(HydroWidgetStore.preferredVolumeUnitKey) private var preferredVolumeUnitRaw: String = VolumeUnitPreference.automatic.rawValue
 
     @Query(
         filter: #Predicate<CustomContainer> { $0.isActive },
@@ -44,7 +45,32 @@ struct CustomIntakeSheet: View {
         }
     }
 
-    private let presetDeltas: [Double] = [-100, -50, 50, 100, 250]
+    private var volumeUnitPreference: VolumeUnitPreference {
+        VolumeUnitPreference(rawValue: preferredVolumeUnitRaw) ?? .automatic
+    }
+
+    private var intakeInputUnit: IntakeInputUnit {
+        HydrationVolumeFormatter.resolveInputUnit(preference: volumeUnitPreference)
+    }
+
+    private var intakeBounds: HydrationVolumeFormatter.InputBounds {
+        HydrationVolumeFormatter.intakeInputBounds(preference: volumeUnitPreference)
+    }
+
+    private var presetDeltas: [Double] {
+        HydrationVolumeFormatter.intakeDeltaPresets(preference: volumeUnitPreference)
+    }
+
+    private var amountInputBinding: Binding<Double> {
+        Binding(
+            get: {
+                HydrationVolumeFormatter.intakeInputValue(fromMl: amountMl, preference: volumeUnitPreference)
+            },
+            set: { newValue in
+                amountMl = HydrationVolumeFormatter.ml(fromIntakeInput: newValue, preference: volumeUnitPreference)
+            }
+        )
+    }
 
     private var isEditing: Bool {
         editingLog != nil
@@ -63,30 +89,33 @@ struct CustomIntakeSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                // Volume Input Section (Slider & Deltas aligned to 50...3000 ml)
+                // Volume Input Section (Slider & Deltas aligned to active unit)
                 Section {
                     VStack(spacing: 16) {
                         HStack(alignment: .firstTextBaseline) {
-                            Text("\(Int(amountMl))")
+                            Text(HydrationVolumeFormatter.formatInputNumber(
+                                HydrationVolumeFormatter.intakeInputValue(fromMl: amountMl, preference: volumeUnitPreference),
+                                inputUnit: intakeInputUnit
+                            ))
                                 .font(.system(size: 48, weight: .bold, design: .rounded))
                                 .foregroundStyle(Color.blue)
                                 .contentTransition(.numericText())
 
-                            Text(L10n.string("ml"))
+                            Text(intakeBounds.unitLabel)
                                 .font(.system(size: 20, weight: .semibold, design: .rounded))
                                 .foregroundStyle(.secondary)
 
                             Spacer()
 
-                            Text(formattedLiters)
+                            Text(secondaryVolumeText)
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
 
                         Slider(
-                            value: $amountMl,
-                            in: 50...HydrationCalculator.maxCustomSliderMl,
-                            step: 25
+                            value: amountInputBinding,
+                            in: intakeBounds.range,
+                            step: intakeBounds.step
                         ) {
                             Text(L10n.string("Amount"))
                         }
@@ -96,9 +125,9 @@ struct CustomIntakeSheet: View {
                         HStack(spacing: 8) {
                             ForEach(presetDeltas, id: \.self) { delta in
                                 Button {
-                                    adjustAmount(by: delta)
+                                    adjustAmount(byInputDelta: delta)
                                 } label: {
-                                    Text(delta > 0 ? "+\(Int(delta))" : "\(Int(delta))")
+                                    Text(HydrationVolumeFormatter.formatSignedDelta(delta, inputUnit: intakeInputUnit))
                                         .font(.system(size: 13, weight: .semibold, design: .rounded))
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 6)
@@ -205,9 +234,19 @@ struct CustomIntakeSheet: View {
         }
     }
 
-    private var formattedLiters: String {
+    private var secondaryVolumeText: String {
+        if intakeInputUnit == .fluidOuncesUS {
+            let metric = HydrationVolumeFormatter.format(amountMl: amountMl, preference: .metric)
+            return "(\(metric))"
+        }
         let formattedValue = (amountMl / 1000.0).formatted(.number.precision(.fractionLength(2)))
         return L10n.string("(\(formattedValue) L)")
+    }
+
+    private func adjustAmount(byInputDelta delta: Double) {
+        let current = HydrationVolumeFormatter.intakeInputValue(fromMl: amountMl, preference: volumeUnitPreference)
+        let next = min(max(current + delta, intakeBounds.range.lowerBound), intakeBounds.range.upperBound)
+        amountMl = HydrationVolumeFormatter.ml(fromIntakeInput: next, preference: volumeUnitPreference)
     }
 
     @ViewBuilder

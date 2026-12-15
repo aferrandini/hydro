@@ -67,6 +67,14 @@ extension WaterLog {
         }
     }
 
+    /// Formatted volume respecting the user's selected unit preference (`ml` / `L` / `fl oz`).
+    func formattedAmount(
+        preference: VolumeUnitPreference,
+        locale: Locale = .current
+    ) -> String {
+        HydrationVolumeFormatter.format(amountMl: amountMl, preference: preference, locale: locale)
+    }
+
     /// System symbol name corresponding to container type (preferring custom container override if set).
     var containerIcon: String {
         if let containerIconOverride, !containerIconOverride.isEmpty {

@@ -11,6 +11,7 @@ struct ProgressRingView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(HydroWidgetStore.preferredVolumeUnitKey) private var preferredVolumeUnitRaw: String = VolumeUnitPreference.automatic.rawValue
     @ScaledMetric(relativeTo: .largeTitle) private var scaledNumberSize: CGFloat = 42
     @ScaledMetric(relativeTo: .title3) private var scaledIconSize: CGFloat = 28
 
@@ -62,6 +63,22 @@ struct ProgressRingView: View {
 
     private var remainingMl: Double {
         HydrationCalculator.remainingMl(totalMl: currentMl, goalMl: targetMl)
+    }
+
+    private var volumeUnitPreference: VolumeUnitPreference {
+        VolumeUnitPreference(rawValue: preferredVolumeUnitRaw) ?? .automatic
+    }
+
+    private var currentDisplayParts: HydrationVolumeFormatter.DisplayParts {
+        HydrationVolumeFormatter.displayParts(amountMl: currentMl, preference: volumeUnitPreference)
+    }
+
+    private var targetDisplayText: String {
+        HydrationVolumeFormatter.format(amountMl: targetMl, preference: volumeUnitPreference)
+    }
+
+    private var remainingDisplayText: String {
+        HydrationVolumeFormatter.format(amountMl: remainingMl, preference: volumeUnitPreference)
     }
 
     var body: some View {
@@ -141,14 +158,14 @@ struct ProgressRingView: View {
                     .foregroundStyle(isGoalReached ? Color.green : Color.blue)
                     .symbolEffect(.bounce, value: isGoalReached)
 
-                Text("\(Int(currentMl))")
+                Text(currentDisplayParts.valueText)
                     .font(.system(size: min(scaledNumberSize, 52), weight: .bold, design: .rounded))
                     .foregroundStyle(.primary)
                     .contentTransition(.numericText())
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
 
-                Text(L10n.string("/ \(Int(targetMl)) ml"))
+                Text("/ \(targetDisplayText)")
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -179,7 +196,7 @@ struct ProgressRingView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                 } else {
-                    Text(L10n.string("\(Int(remainingMl)) ml left"))
+                    Text(L10n.string("\(remainingDisplayText) left"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -223,8 +240,8 @@ struct ProgressRingView: View {
         .accessibilityLabel(L10n.string("Daily hydration progress"))
         .accessibilityValue(
             isGoalReached
-            ? "\(L10n.string("\(Int(currentMl)) of \(Int(targetMl)) milliliters, \(percentage) percent")). \(L10n.string("Goal Reached!"))"
-            : "\(L10n.string("\(Int(currentMl)) of \(Int(targetMl)) milliliters, \(percentage) percent")). \(L10n.string("\(Int(remainingMl)) ml left"))"
+            ? "\(L10n.string("\(HydrationVolumeFormatter.accessibleVolume(amountMl: currentMl, preference: volumeUnitPreference)) of \(HydrationVolumeFormatter.accessibleVolume(amountMl: targetMl, preference: volumeUnitPreference)), \(percentage) percent")). \(L10n.string("Goal Reached!"))"
+            : "\(L10n.string("\(HydrationVolumeFormatter.accessibleVolume(amountMl: currentMl, preference: volumeUnitPreference)) of \(HydrationVolumeFormatter.accessibleVolume(amountMl: targetMl, preference: volumeUnitPreference)), \(percentage) percent")). \(L10n.string("\(remainingDisplayText) left"))"
         )
     }
 }

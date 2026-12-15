@@ -8,8 +8,21 @@ struct QuickAddButton: View {
     var tintColor: Color = .hydroBlue
     let action: () -> Void
 
+    @AppStorage(HydroWidgetStore.preferredVolumeUnitKey) private var preferredVolumeUnitRaw: String = VolumeUnitPreference.automatic.rawValue
     @State private var tapTrigger = 0
     @ScaledMetric(relativeTo: .body) private var badgeSize: CGFloat = 44
+
+    private var volumeUnitPreference: VolumeUnitPreference {
+        VolumeUnitPreference(rawValue: preferredVolumeUnitRaw) ?? .automatic
+    }
+
+    private var displayParts: HydrationVolumeFormatter.DisplayParts {
+        HydrationVolumeFormatter.displayParts(
+            amountMl: amountMl,
+            preference: volumeUnitPreference,
+            signed: true
+        )
+    }
 
     var body: some View {
         Button {
@@ -28,14 +41,14 @@ struct QuickAddButton: View {
                 }
 
                 VStack(spacing: 2) {
-                    Text("+\(Int(amountMl))")
+                    Text(displayParts.valueText)
                         .font(.headline.weight(.bold))
                         .fontDesign(.rounded)
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
 
-                    Text(L10n.string("ml"))
+                    Text(displayParts.unitText)
                         .font(.caption2.weight(.medium))
                         .fontDesign(.rounded)
                         .foregroundStyle(.secondary)
@@ -63,7 +76,7 @@ struct QuickAddButton: View {
         }
         .buttonStyle(BouncyButtonStyle())
         .sensoryFeedback(.impact(weight: .light, intensity: 0.8), trigger: tapTrigger)
-        .accessibilityLabel(L10n.string("Add \(Int(amountMl)) milliliters, \(label)"))
+        .accessibilityLabel(L10n.string("Add \(HydrationVolumeFormatter.accessibleVolume(amountMl: amountMl, preference: volumeUnitPreference)), \(label)"))
         .accessibilityHint(L10n.string("Double tap to log this intake"))
     }
 }

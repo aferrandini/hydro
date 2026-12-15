@@ -33,6 +33,118 @@
         }
       }
     },
+    "%@ Heat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Heat"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Calor"
+          }
+        }
+      }
+    },
+    "%@ Workout": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Workout"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Entreno"
+          }
+        }
+      }
+    },
+    "%@ fluid ounces": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ fluid ounces"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ onzas líquidas"
+          }
+        }
+      }
+    },
+    "%@ left": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ left"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quedan %@"
+          }
+        }
+      }
+    },
+    "%@ liters": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ liters"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ litros"
+          }
+        }
+      }
+    },
+    "%@ milliliters": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ milliliters"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ mililitros"
+          }
+        }
+      }
+    },
+    "%@ of %@, %lld percent": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ of %@, %lld percent"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de %@, %lld por ciento"
+          }
+        }
+      }
+    },
     "%@ · %@": {
       "localizations": {
         "en": {
@@ -1208,6 +1320,22 @@
         }
       }
     },
+    "Adaptive Goal Active: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adaptive Goal Active: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objetivo adaptativo activo: %@"
+          }
+        }
+      }
+    },
     "Adaptive Goal Active: +%lld ml": {
       "localizations": {
         "en": {
@@ -1220,6 +1348,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Objetivo adaptativo activo: +%lld ml"
+          }
+        }
+      }
+    },
+    "Add %@, %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add %@, %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir %@, %@"
           }
         }
       }
@@ -1252,6 +1396,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Añadir recipiente"
+          }
+        }
+      }
+    },
+    "Added %@ · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added %@ · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadido %@ · %@"
           }
         }
       }
@@ -1684,6 +1844,22 @@
         }
       }
     },
+    "Apply Today (%@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply Today (%@)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar hoy (%@)"
+          }
+        }
+      }
+    },
     "Apply Today (+%lld ml)": {
       "localizations": {
         "en": {
@@ -1782,6 +1958,22 @@
         }
       }
     },
+    "Auto (System)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto (System)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automático (sistema)"
+          }
+        }
+      }
+    },
     "Auto-Apply Daily Supplement": {
       "localizations": {
         "en": {
@@ -1826,6 +2018,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "La versión de copia %lld no es compatible con esta versión de Hydro."
+          }
+        }
+      }
+    },
+    "Base %@ · Resets at 00:00": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base %@ · Resets at 00:00"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base %@ · Se reinicia a las 00:00"
           }
         }
       }
@@ -2729,6 +2937,38 @@
         }
       }
     },
+    "Decrease by 1 fl oz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decrease by 1 fl oz"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disminuir en 1 fl oz"
+          }
+        }
+      }
+    },
+    "Decrease by 2 fl oz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decrease by 2 fl oz"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disminuir en 2 fl oz"
+          }
+        }
+      }
+    },
     "Decrease by 50 ml": {
       "localizations": {
         "en": {
@@ -2822,6 +3062,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "¿Eliminar registro de hidratación?"
+          }
+        }
+      }
+    },
+    "Delete log of %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete log of %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar registro de %@"
           }
         }
       }
@@ -3394,6 +3650,22 @@
         }
       }
     },
+    "Fluid Ounces (fl oz)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fluid Ounces (fl oz)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onzas líquidas (fl oz)"
+          }
+        }
+      }
+    },
     "Glass": {
       "localizations": {
         "en": {
@@ -3406,6 +3678,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vaso"
+          }
+        }
+      }
+    },
+    "Goal %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objetivo %@"
           }
         }
       }
@@ -3471,6 +3759,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Objetivo cumplido"
+          }
+        }
+      }
+    },
+    "Goal: %@ / day": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal: %@ / day"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objetivo: %@ / día"
           }
         }
       }
@@ -3569,6 +3873,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Confianza alta"
+          }
+        }
+      }
+    },
+    "Highest hour at %@ with %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highest hour at %@ with %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora máxima a las %@ con %@."
+          }
+        }
+      }
+    },
+    "Highest hour at %@ with %@. Peak hours: %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highest hour at %@ with %@. Peak hours: %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora máxima a las %@ con %@. Horas pico: %@."
           }
         }
       }
@@ -3737,6 +4073,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "¿Cuántos mililitros de agua bebiste?"
+          }
+        }
+      }
+    },
+    "How much water did you drink?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How much water did you drink?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cuánta agua bebiste?"
           }
         }
       }
@@ -3968,6 +4320,38 @@
         }
       }
     },
+    "Increase by 1 fl oz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Increase by 1 fl oz"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aumentar en 1 fl oz"
+          }
+        }
+      }
+    },
+    "Increase by 2 fl oz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Increase by 2 fl oz"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aumentar en 2 fl oz"
+          }
+        }
+      }
+    },
     "Increase by 50 ml": {
       "localizations": {
         "en": {
@@ -4147,6 +4531,38 @@
         }
       }
     },
+    "Last 12 Months": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 12 Months"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Últimos 12 meses"
+          }
+        }
+      }
+    },
+    "Last 30 Days": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 30 Days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Últimos 30 días"
+          }
+        }
+      }
+    },
     "Last Intake": {
       "localizations": {
         "en": {
@@ -4240,6 +4656,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modo local"
+          }
+        }
+      }
+    },
+    "Log %@ from Watch": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log %@ from Watch"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar %@ desde el Watch"
           }
         }
       }
@@ -4379,6 +4811,22 @@
         }
       }
     },
+    "Logged %@ (%@). Today: %@ (%lld%%).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logged %@ (%@). Today: %@ (%lld%%)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrados %@ (%@). Hoy: %@ (%lld%%)."
+          }
+        }
+      }
+    },
     "Logged %lld ml (%@). Today: %lld ml (%lld%%).": {
       "extractionState": "manual",
       "localizations": {
@@ -4460,6 +4908,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Registra un termo de 750 ml de agua en Hydro."
+          }
+        }
+      }
+    },
+    "Logs a custom water amount in Hydro.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logs a custom water amount in Hydro."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registra una cantidad personalizada de agua en Hydro."
           }
         }
       }
@@ -4610,6 +5074,22 @@
         }
       }
     },
+    "Metric (ml / L)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metric (ml / L)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Métrico (ml / L)"
+          }
+        }
+      }
+    },
     "Midday": {
       "localizations": {
         "en": {
@@ -4622,6 +5102,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mediodía"
+          }
+        }
+      }
+    },
+    "Milliliters (ml)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Milliliters (ml)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mililitros (ml)"
           }
         }
       }
@@ -5712,6 +6208,22 @@
         }
       }
     },
+    "Remove %@ (%@)?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@ (%@)?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar %@ (%@)?"
+          }
+        }
+      }
+    },
     "Remove %@ from your container presets? Existing logs will remain intact.": {
       "localizations": {
         "en": {
@@ -6477,6 +6989,22 @@
         }
       }
     },
+    "Suggested Boost: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggested Boost: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajuste sugerido: %@"
+          }
+        }
+      }
+    },
     "Suggested Boost: +%lld ml": {
       "localizations": {
         "en": {
@@ -6572,6 +7100,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sincronizado"
+          }
+        }
+      }
+    },
+    "Tap %@, %@, or %@ to record your water intake.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap %@, %@, or %@ to record your water intake."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca %@, %@ o %@ para registrar tu consumo de agua."
           }
         }
       }
@@ -6933,6 +7477,22 @@
         }
       }
     },
+    "Undo %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deshacer %@"
+          }
+        }
+      }
+    },
     "Undo +%lld ml": {
       "localizations": {
         "en": {
@@ -6945,6 +7505,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deshacer +%lld ml"
+          }
+        }
+      }
+    },
+    "Unit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unidad"
           }
         }
       }
@@ -7044,6 +7620,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Volumen"
+          }
+        }
+      }
+    },
+    "Volume Unit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume Unit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unidad de volumen"
           }
         }
       }
@@ -7390,6 +7982,22 @@
         }
       }
     },
+    "You have %@ left to reach your %@ daily goal.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have %@ left to reach your %@ daily goal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te faltan %@ para alcanzar tu objetivo diario de %@."
+          }
+        }
+      }
+    },
     "You have %lld ml left to reach your %lld ml daily goal.": {
       "extractionState": "manual",
       "localizations": {
@@ -7504,6 +8112,22 @@
         }
       }
     },
+    "You've already reached your daily goal with %@ logged today.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You've already reached your daily goal with %@ logged today."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya alcanzaste tu objetivo diario con %@ registrados hoy."
+          }
+        }
+      }
+    },
     "You've already reached your daily goal with %lld ml logged today.": {
       "extractionState": "manual",
       "localizations": {
@@ -7517,6 +8141,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ya alcanzaste tu objetivo diario con %lld ml registrados hoy."
+          }
+        }
+      }
+    },
+    "You've logged %@ of %@ today (%lld%%).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You've logged %@ of %@ today (%lld%%)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llevas %@ de %@ registrados hoy (%lld%%)."
+          }
+        }
+      }
+    },
+    "You've logged %@ of %@ today (%lld%%). Pace: %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You've logged %@ of %@ today (%lld%%). Pace: %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llevas %@ de %@ registrados hoy (%lld%%). Ritmo: %@."
+          }
+        }
+      }
+    },
+    "You've logged %@ today. Great job staying hydrated!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You've logged %@ today. Great job staying hydrated!"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has registrado %@ hoy. ¡Buen trabajo manteniéndote hidratado!"
           }
         }
       }

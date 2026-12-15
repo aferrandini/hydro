@@ -143,6 +143,7 @@ enum HydroWidgetStore {
     static let watchWidgetKind = "HydroWatchProgressWidget"
 
     static let dailyGoalKey = "dailyGoalMl"
+    static let preferredVolumeUnitKey = "preferredVolumeUnit"
     static let startHourKey = "reminderStartHour"
     static let endHourKey = "reminderEndHour"
     static let adaptiveWorkoutEnabledKey = "hydro.adaptiveGoal.workoutEnabled.v1"
@@ -157,6 +158,7 @@ enum HydroWidgetStore {
 
     static let sharedPreferenceKeys = [
         "dailyGoalMl",
+        "preferredVolumeUnit",
         "reminderStartHour",
         "reminderEndHour",
         "smartInsightsEnabled",
@@ -172,6 +174,7 @@ enum HydroWidgetStore {
         "hydro.watchsync.deletedTimestamps.v2",
         "hydro.watchsync.goalUpdatedAt.v1",
         "hydro.watchsync.containersUpdatedAt.v1",
+        "hydro.watchsync.preferredVolumeUnitUpdatedAt.v1",
         "hydro.watchsync.pendingOps.v1",
         "hydro.healthkit.enabled.v1",
         "hydro.healthkit.ledger.v1",
@@ -247,6 +250,33 @@ enum HydroWidgetStore {
             HydrationCalculator.maxDailyGoalMl,
             max(HydrationCalculator.minDailyGoalMl, baseGoal + cappedBoost)
         )
+    }
+
+    /// Reads the user's volume unit preference from App Group defaults (falling back to `.standard` or `.automatic`).
+    static func preferredVolumeUnit(userDefaults: UserDefaults? = nil) -> VolumeUnitPreference {
+        let defaults = userDefaults ?? sharedDefaults()
+        if let raw = defaults.string(forKey: preferredVolumeUnitKey),
+           let preference = VolumeUnitPreference(rawValue: raw) {
+            return preference
+        }
+        if let standardRaw = UserDefaults.standard.string(forKey: preferredVolumeUnitKey),
+           let standardPreference = VolumeUnitPreference(rawValue: standardRaw) {
+            return standardPreference
+        }
+        return .automatic
+    }
+
+    /// Persists the user's volume unit preference to shared App Group and `.standard` defaults and reloads widgets.
+    static func setPreferredVolumeUnit(
+        _ preference: VolumeUnitPreference,
+        userDefaults: UserDefaults? = nil
+    ) {
+        let defaults = userDefaults ?? sharedDefaults()
+        defaults.set(preference.rawValue, forKey: preferredVolumeUnitKey)
+        if userDefaults == nil, defaults !== UserDefaults.standard {
+            UserDefaults.standard.set(preference.rawValue, forKey: preferredVolumeUnitKey)
+        }
+        reloadWidgets(force: true, throttleDefaults: defaults)
     }
 
     /// Reads the active hydration window hours from App Group defaults.

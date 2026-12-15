@@ -4,6 +4,7 @@ import SwiftUI
 /// and exactly what data is analyzed locally to personalize pace and predictions.
 struct HabitLearningInfoView: View {
     let habitProfile: HabitProfile
+    @AppStorage(HydroWidgetStore.preferredVolumeUnitKey) private var preferredVolumeUnitRaw: String = VolumeUnitPreference.automatic.rawValue
 
     private var confidencePercentage: Int {
         Int((habitProfile.confidenceScore * 100.0).rounded())
@@ -187,7 +188,10 @@ struct HabitLearningInfoView: View {
                     HStack {
                         Text(L10n.string("Recent Daily Trend"))
                         Spacer()
-                        Text(L10n.string("\(Int(emaDaily.rounded())) ml"))
+                        Text(HydrationVolumeFormatter.format(
+                            amountMl: emaDaily,
+                            preference: VolumeUnitPreference(rawValue: preferredVolumeUnitRaw) ?? .automatic
+                        ))
                             .fontDesign(.rounded)
                             .foregroundStyle(.secondary)
                     }

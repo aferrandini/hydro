@@ -4,6 +4,7 @@ import SwiftData
 /// Settings screen allowing users to create, edit, activate/deactivate, reorder, and delete custom containers.
 struct ContainersManagementView: View {
     @EnvironmentObject private var hydrationService: HydrationService
+    @AppStorage(HydroWidgetStore.preferredVolumeUnitKey) private var preferredVolumeUnitRaw: String = VolumeUnitPreference.automatic.rawValue
 
     @Query(sort: \CustomContainer.sortOrder, order: .forward)
     private var containers: [CustomContainer]
@@ -112,7 +113,10 @@ struct ContainersManagementView: View {
                             .fontWeight(.medium)
                             .foregroundStyle(.primary)
 
-                        Text(L10n.string("\(Int(container.amountMl)) ml"))
+                        Text(HydrationVolumeFormatter.format(
+                            amountMl: container.amountMl,
+                            preference: VolumeUnitPreference(rawValue: preferredVolumeUnitRaw) ?? .automatic
+                        ))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -160,6 +164,7 @@ struct ContainersManagementView: View {
 struct ContainerEditorSheet: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var hydrationService: HydrationService
+    @AppStorage(HydroWidgetStore.preferredVolumeUnitKey) private var preferredVolumeUnitRaw: String = VolumeUnitPreference.automatic.rawValue
 
     let container: CustomContainer?
 
@@ -195,6 +200,25 @@ struct ContainerEditorSheet: View {
         Color(hydroHex: colorHex) ?? .hydroBlue
     }
 
+    private var volumeUnitPreference: VolumeUnitPreference {
+        VolumeUnitPreference(rawValue: preferredVolumeUnitRaw) ?? .automatic
+    }
+
+    private var intakeBounds: HydrationVolumeFormatter.InputBounds {
+        HydrationVolumeFormatter.intakeInputBounds(preference: volumeUnitPreference)
+    }
+
+    private var amountInputBinding: Binding<Double> {
+        Binding(
+            get: {
+                HydrationVolumeFormatter.intakeInputValue(fromMl: amountMl, preference: volumeUnitPreference)
+            },
+            set: { newValue in
+                amountMl = HydrationVolumeFormatter.ml(fromIntakeInput: newValue, preference: volumeUnitPreference)
+            }
+        )
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -205,15 +229,15 @@ struct ContainerEditorSheet: View {
                         HStack {
                             Text(L10n.string("Volume"))
                             Spacer()
-                            Text(L10n.string("\(Int(amountMl)) ml"))
+                            Text(HydrationVolumeFormatter.format(amountMl: amountMl, preference: volumeUnitPreference))
                                 .font(.system(.body, design: .rounded, weight: .bold))
                                 .foregroundStyle(previewColor)
                         }
 
                         Slider(
-                            value: $amountMl,
-                            in: 50...HydrationCalculator.maxCustomSliderMl,
-                            step: 25
+                            value: amountInputBinding,
+                            in: intakeBounds.range,
+                            step: intakeBounds.step
                         )
                         .tint(previewColor)
                     }

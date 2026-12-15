@@ -17,6 +17,7 @@ struct SettingsView: View {
     @ObservedObject private var healthKitService = HealthKitService.shared
 
     @AppStorage("dailyGoalMl") private var dailyGoalMl: Double = 2000.0
+    @AppStorage(HydroWidgetStore.preferredVolumeUnitKey) private var preferredVolumeUnitRaw: String = VolumeUnitPreference.automatic.rawValue
     @AppStorage("reminderStartHour") private var reminderStartHour: Int = ReminderScheduler.defaultStartHour
     @AppStorage("reminderEndHour") private var reminderEndHour: Int = ReminderScheduler.defaultEndHour
     @AppStorage("smartInsightsEnabled") private var smartInsightsEnabled: Bool = true
@@ -107,6 +108,12 @@ struct SettingsView: View {
                     await reminderManager.evaluateAndSchedule()
                 }
             }
+            .onChange(of: preferredVolumeUnitRaw) { _, newRaw in
+                if let preference = VolumeUnitPreference(rawValue: newRaw) {
+                    HydroWidgetStore.setPreferredVolumeUnit(preference)
+                    watchSyncManager.syncPreferredVolumeUnit(newRaw)
+                }
+            }
             .onChange(of: reminderStartHour) { _, _ in
                 syncActiveWindowToReminders()
             }
@@ -127,8 +134,48 @@ struct SettingsView: View {
 
     // MARK: - 1. Daily Goal
 
+    private var volumeUnitPreference: VolumeUnitPreference {
+        VolumeUnitPreference(rawValue: preferredVolumeUnitRaw) ?? .automatic
+    }
+
+    private var goalBounds: HydrationVolumeFormatter.InputBounds {
+        HydrationVolumeFormatter.dailyGoalInputBounds(preference: volumeUnitPreference)
+    }
+
+    private var goalInputUnit: IntakeInputUnit {
+        HydrationVolumeFormatter.resolveInputUnit(preference: volumeUnitPreference)
+    }
+
+    private var goalInputBinding: Binding<Double> {
+        Binding(
+            get: {
+                HydrationVolumeFormatter.dailyGoalInputValue(fromMl: dailyGoalMl, preference: volumeUnitPreference)
+            },
+            set: { newValue in
+                dailyGoalMl = HydrationVolumeFormatter.dailyGoalMl(fromInputValue: newValue, preference: volumeUnitPreference)
+            }
+        )
+    }
+
+    private var activeGoalPresets: [Double] {
+        HydrationVolumeFormatter.dailyGoalPresetsMl(preference: volumeUnitPreference)
+    }
+
     private var dailyGoalSection: some View {
         Section {
+            Picker(selection: $preferredVolumeUnitRaw) {
+                ForEach(VolumeUnitPreference.allCases) { option in
+                    Text(option.localizedTitle).tag(option.rawValue)
+                }
+            } label: {
+                Label {
+                    Text(L10n.string("Volume Unit"))
+                } icon: {
+                    Image(systemName: "ruler")
+                        .foregroundStyle(Color.hydroBlue)
+                }
+            }
+
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
                     Text(L10n.string("Target Amount"))
@@ -137,58 +184,59 @@ struct SettingsView: View {
 
                     Spacer()
 
-                    Text(L10n.string("\(Int(dailyGoalMl)) ml"))
+                    Text(HydrationVolumeFormatter.format(amountMl: dailyGoalMl, preference: volumeUnitPreference))
                         .font(.title2.weight(.bold))
                         .fontDesign(.rounded)
                         .foregroundStyle(Color.blue)
                 }
 
                 Slider(
-                    value: $dailyGoalMl,
-                    in: HydrationCalculator.minDailyGoalMl...HydrationCalculator.maxDailyGoalMl,
-                    step: 50
+                    value: goalInputBinding,
+                    in: goalBounds.range,
+                    step: goalBounds.step
                 ) {
                     Text(L10n.string("Daily Goal"))
                 } minimumValueLabel: {
-                    Text(500.formatted())
+                    Text(HydrationVolumeFormatter.formatInputNumber(goalBounds.range.lowerBound, inputUnit: goalInputUnit))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 } maximumValueLabel: {
-                    Text(5000.formatted())
+                    Text(HydrationVolumeFormatter.formatInputNumber(goalBounds.range.upperBound, inputUnit: goalInputUnit))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
                 .tint(.blue)
                 .accessibilityLabel(L10n.string("Daily hydration goal"))
-                .accessibilityValue(L10n.string("\(Int(dailyGoalMl)) ml"))
+                .accessibilityValue(HydrationVolumeFormatter.accessibleVolume(amountMl: dailyGoalMl, preference: volumeUnitPreference))
 
                 Stepper(
                     L10n.string("Fine Adjustment"),
-                    value: $dailyGoalMl,
-                    in: HydrationCalculator.minDailyGoalMl...HydrationCalculator.maxDailyGoalMl,
-                    step: 50
+                    value: goalInputBinding,
+                    in: goalBounds.range,
+                    step: goalBounds.step
                 )
 
                 // Preset chips (>= 44pt tap height)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
-                        ForEach(goalPresets, id: \.self) { preset in
+                        ForEach(activeGoalPresets, id: \.self) { preset in
+                            let isSelected = abs(dailyGoalMl - preset) < 5.0
                             Button {
                                 dailyGoalMl = preset
                             } label: {
-                                Text(L10n.string("\(Int(preset)) ml"))
+                                Text(HydrationVolumeFormatter.format(amountMl: preset, preference: volumeUnitPreference))
                                     .font(.footnote.weight(.semibold))
                                     .fontDesign(.rounded)
                                     .padding(.horizontal, 12)
                                     .frame(minHeight: 44)
                                     .background(
                                         Capsule()
-                                            .fill(dailyGoalMl == preset ? Color.blue : Color.tertiaryAppFill)
+                                            .fill(isSelected ? Color.blue : Color.tertiaryAppFill)
                                     )
-                                    .foregroundStyle(dailyGoalMl == preset ? Color.white : Color.primary)
+                                    .foregroundStyle(isSelected ? Color.white : Color.primary)
                             }
                             .buttonStyle(.plain)
-                            .accessibilityAddTraits(dailyGoalMl == preset ? .isSelected : [])
+                            .accessibilityAddTraits(isSelected ? .isSelected : [])
                         }
                     }
                 }
@@ -330,25 +378,25 @@ struct SettingsView: View {
             DisclosureGroup(L10n.string("Standard Measurements"), isExpanded: $showStandardMeasurements) {
                 containerInfoRow(
                     name: ContainerPreset.glass.localizedName,
-                    volume: L10n.string("\(250) ml"),
+                    volume: HydrationVolumeFormatter.format(amountMl: 250, preference: volumeUnitPreference),
                     icon: "drop.fill",
                     desc: L10n.string("Standard drinking cup")
                 )
                 containerInfoRow(
                     name: ContainerPreset.bottle.localizedName,
-                    volume: L10n.string("\(500) ml"),
+                    volume: HydrationVolumeFormatter.format(amountMl: 500, preference: volumeUnitPreference),
                     icon: "waterbottle.fill",
                     desc: L10n.string("Standard reusable bottle")
                 )
                 containerInfoRow(
                     name: ContainerPreset.flask.localizedName,
-                    volume: L10n.string("\(750) ml"),
+                    volume: HydrationVolumeFormatter.format(amountMl: 750, preference: volumeUnitPreference),
                     icon: "flask.fill",
                     desc: L10n.string("Large sports bottle")
                 )
                 containerInfoRow(
                     name: ContainerPreset.mug.localizedName,
-                    volume: L10n.string("\(350) ml"),
+                    volume: HydrationVolumeFormatter.format(amountMl: 350, preference: volumeUnitPreference),
                     icon: "mug.fill",
                     desc: L10n.string("Coffee / tea mug")
                 )

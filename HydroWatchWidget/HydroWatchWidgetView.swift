@@ -10,6 +10,10 @@ struct HydroWatchWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: HydroWatchTimelineEntry
 
+    private var unitPreference: VolumeUnitPreference {
+        HydroWidgetStore.preferredVolumeUnit()
+    }
+
     private var totalMl: Int {
         Int(entry.snapshot.effectiveTotalMl(referenceDate: entry.date).rounded())
     }
@@ -35,10 +39,31 @@ struct HydroWatchWidgetView: View {
     }
 
     private var formattedConsumedVolume: String {
-        if totalMl >= 1000 {
-            return String(format: "%.1f L", Double(totalMl) / 1000.0)
-        }
-        return "\(totalMl) ml"
+        HydrationVolumeFormatter.format(amountMl: Double(totalMl), preference: unitPreference, compact: true)
+    }
+
+    private var formattedRemainingVolume: String {
+        HydrationVolumeFormatter.format(amountMl: Double(remainingMl), preference: unitPreference, compact: true)
+    }
+
+    private var formattedPairVolume: String {
+        HydrationVolumeFormatter.formatPair(
+            currentMl: Double(totalMl),
+            targetMl: Double(goalMl),
+            preference: unitPreference
+        )
+    }
+
+    private var accessibleProgressValue: String {
+        let totalAccessible = HydrationVolumeFormatter.accessibleVolume(
+            amountMl: Double(totalMl),
+            preference: unitPreference
+        )
+        let goalAccessible = HydrationVolumeFormatter.accessibleVolume(
+            amountMl: Double(goalMl),
+            preference: unitPreference
+        )
+        return L10n.string("\(totalAccessible) of \(goalAccessible), \(percentage) percent")
     }
 
     var body: some View {
@@ -72,7 +97,7 @@ struct HydroWatchWidgetView: View {
         .gaugeStyle(.accessoryCircular)
         .tint(isGoalReached ? .green : .cyan)
         .accessibilityLabel(L10n.string("Daily hydration progress"))
-        .accessibilityValue(L10n.string("\(totalMl) of \(goalMl) milliliters, \(percentage) percent"))
+        .accessibilityValue(accessibleProgressValue)
     }
 
     private var cornerView: some View {
@@ -97,7 +122,7 @@ struct HydroWatchWidgetView: View {
             .tint(isGoalReached ? .green : .cyan)
         }
         .accessibilityLabel(L10n.string("Daily hydration progress"))
-        .accessibilityValue(L10n.string("\(totalMl) of \(goalMl) milliliters, \(percentage) percent"))
+        .accessibilityValue(accessibleProgressValue)
     }
 
     private var inlineView: some View {
@@ -134,7 +159,7 @@ struct HydroWatchWidgetView: View {
                         .foregroundStyle(.green)
                         .lineLimit(1)
                 } else {
-                    Text(L10n.string("\(remainingMl) ml left"))
+                    Text(L10n.string("\(formattedRemainingVolume) left"))
                         .font(.system(size: 10, weight: .medium, design: .rounded))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -145,16 +170,16 @@ struct HydroWatchWidgetView: View {
                 .progressViewStyle(.linear)
                 .tint(isGoalReached ? .green : .cyan)
 
-            // Bottom row: Volume readout + Interactive +250 ml button
+            // Bottom row: Volume readout + Interactive quick-add button
             HStack(spacing: 6) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("\(totalMl) / \(goalMl) ml")
+                    Text(formattedPairVolume)
                         .font(.system(size: 11, weight: .semibold, design: .rounded))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.75)
+                        .minimumScaleFactor(0.72)
 
                     if !isGoalReached {
-                        Text(L10n.string("\(remainingMl) ml left"))
+                        Text(L10n.string("\(formattedRemainingVolume) left"))
                             .font(.system(size: 9, design: .rounded))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
@@ -164,15 +189,27 @@ struct HydroWatchWidgetView: View {
                 Spacer(minLength: 4)
 
                 #if canImport(AppIntents)
+                let quickAddLabel = HydrationVolumeFormatter.format(
+                    amountMl: 250,
+                    preference: unitPreference,
+                    signed: true,
+                    compact: true
+                )
                 Button(intent: LogWatch250MlIntent()) {
-                    Text("+250 ml")
+                    Text(quickAddLabel)
                         .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(.cyan)
-                .accessibilityLabel(L10n.string("Log 250 ml from Watch"))
+                .accessibilityLabel(
+                    L10n.string(
+                        "Log \(HydrationVolumeFormatter.accessibleVolume(amountMl: 250, preference: unitPreference)) from Watch"
+                    )
+                )
                 #endif
             }
         }

@@ -7,6 +7,11 @@ struct HourlyDistributionCard: View {
     let hourlyDistribution: [Int: Double]
     let peakHours: [Int]
     let hasHabitProfileData: Bool
+    @AppStorage(HydroWidgetStore.preferredVolumeUnitKey) private var preferredVolumeUnitRaw: String = VolumeUnitPreference.automatic.rawValue
+
+    private var volumeUnitPreference: VolumeUnitPreference {
+        VolumeUnitPreference(rawValue: preferredVolumeUnitRaw) ?? .automatic
+    }
 
     private struct HourEntry: Identifiable {
         let hour: Int
@@ -104,7 +109,7 @@ struct HourlyDistributionCard: View {
                         AxisTick()
                         if let ml = value.as(Double.self) {
                             AxisValueLabel {
-                                Text(L10n.string("\(Int(ml)) ml"))
+                                Text(HydrationVolumeFormatter.format(amountMl: ml, preference: volumeUnitPreference, compact: true))
                                     .font(.caption2)
                             }
                         }
@@ -160,10 +165,11 @@ struct HourlyDistributionCard: View {
             return L10n.string("No hourly intake recorded")
         }
         let topHourFormatted = ReminderScheduler.formattedHour(topHour.hour)
+        let volumeText = HydrationVolumeFormatter.accessibleVolume(amountMl: topHour.totalMl, preference: volumeUnitPreference)
         if let peakSummary = peakHoursSummary, hasHabitProfileData {
-            return L10n.string("Highest hour at \(topHourFormatted) with \(Int(topHour.totalMl.rounded())) milliliters. Peak hours: \(peakSummary).")
+            return L10n.string("Highest hour at \(topHourFormatted) with \(volumeText). Peak hours: \(peakSummary).")
         }
-        return L10n.string("Highest hour at \(topHourFormatted) with \(Int(topHour.totalMl.rounded())) milliliters.")
+        return L10n.string("Highest hour at \(topHourFormatted) with \(volumeText).")
     }
 }
 

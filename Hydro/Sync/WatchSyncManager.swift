@@ -23,6 +23,7 @@ final class WatchSyncManager: NSObject, ObservableObject {
     private static let tombstonesDefaultsKey = "hydro.watchsync.deletedTimestamps.v2"
     private static let legacyTombstonesDefaultsKey = "hydro.watchsync.deletedIDs.v1"
     private static let goalUpdatedAtDefaultsKey = "hydro.watchsync.goalUpdatedAt.v1"
+    private static let preferredVolumeUnitUpdatedAtDefaultsKey = "hydro.watchsync.preferredVolumeUnitUpdatedAt.v1"
     private static let pendingOpsDefaultsKey = "hydro.watchsync.pendingOps.v1"
     private static let dailyGoalDefaultsKey = "dailyGoalMl"
     private static let maxStoredTombstones = 500
@@ -31,6 +32,7 @@ final class WatchSyncManager: NSObject, ObservableObject {
     private let defaults: UserDefaults
     private let appliesRemoteContainerCatalog: Bool
     private var lastAppliedPeerGoal: (value: Double, appliedAt: Date)?
+    private var lastAppliedPeerVolumeUnit: (value: String, appliedAt: Date)?
 
     init(
         userDefaults: UserDefaults? = nil,
@@ -187,6 +189,37 @@ final class WatchSyncManager: NSObject, ObservableObject {
         pushApplicationContextSnapshot()
     }
 
+    /// Broadcasts the user's volume unit preference (`preferredVolumeUnit`) with latest-write-wins timestamp resolution.
+    func syncPreferredVolumeUnit(_ rawValue: String) {
+        guard VolumeUnitPreference(rawValue: rawValue) != nil else { return }
+        if let peerUnit = lastAppliedPeerVolumeUnit,
+           peerUnit.value == rawValue,
+           Date.now.timeIntervalSince(peerUnit.appliedAt) < 2.0 {
+            return
+        }
+        let nowMs = (Date.now.timeIntervalSince1970 * 1000.0).rounded()
+        var now = Date(timeIntervalSince1970: nowMs / 1000.0)
+        if let previous = preferredVolumeUnitUpdatedAt, now <= previous {
+            let nextMs = (previous.timeIntervalSince1970 * 1000.0).rounded() + 1.0
+            now = Date(timeIntervalSince1970: nextMs / 1000.0)
+        }
+        savePreferredVolumeUnitUpdatedAt(now)
+
+        let payload = WatchSyncPayload(
+            logs: [],
+            deletedLogIDs: [],
+            preferredVolumeUnit: rawValue,
+            preferredVolumeUnitUpdatedAt: now,
+            sentAt: now
+        )
+        dispatchPayload(
+            payload,
+            pendingOperationsOnFailure: [.preferredVolumeUnit(rawValue: rawValue, updatedAt: now)],
+            includeApplicationContext: false
+        )
+        pushApplicationContextSnapshot()
+    }
+
     /// Broadcasts the authoritative iPhone `CustomContainer` catalog to Apple Watch, queuing offline if unreachable.
     func syncContainers(_ containers: [CustomContainer]) {
         let nowMs = (Date.now.timeIntervalSince1970 * 1000.0).rounded()
@@ -301,6 +334,8 @@ final class WatchSyncManager: NSObject, ObservableObject {
             knownDeletedTimestamps: tombstones,
             currentGoalMl: currentGoalMl,
             currentGoalUpdatedAt: goalUpdatedAt,
+            currentPreferredVolumeUnit: currentPreferredVolumeUnit,
+            currentPreferredVolumeUnitUpdatedAt: preferredVolumeUnitUpdatedAt,
             insert: { newLog in
                 context.insert(newLog)
             },
@@ -327,6 +362,13 @@ final class WatchSyncManager: NSObject, ObservableObject {
             lastAppliedPeerGoal = (resolvedGoal, .now)
             defaults.set(resolvedGoal, forKey: Self.dailyGoalDefaultsKey)
             saveGoalUpdatedAt(result.resolvedGoalUpdatedAt ?? .now)
+        }
+
+        if let resolvedUnit = result.resolvedPreferredVolumeUnit,
+           let preference = VolumeUnitPreference(rawValue: resolvedUnit) {
+            lastAppliedPeerVolumeUnit = (resolvedUnit, .now)
+            HydroWidgetStore.setPreferredVolumeUnit(preference, userDefaults: defaults)
+            savePreferredVolumeUnitUpdatedAt(result.resolvedPreferredVolumeUnitUpdatedAt ?? .now)
         }
 
         let containerResult: WatchSyncMerger.ContainerMergeResult
@@ -369,7 +411,7 @@ final class WatchSyncManager: NSObject, ObservableObject {
         lastSyncDate = .now
 
         #if os(iOS) || os(watchOS)
-        if hasLogChanges || result.resolvedGoalMl != nil {
+        if hasLogChanges || result.resolvedGoalMl != nil || result.resolvedPreferredVolumeUnit != nil {
             let refreshedLogs = (try? context.fetch(FetchDescriptor<WaterLog>())) ?? existingLogs
             let todayTotal = HydrationCalculator.totalIntake(in: refreshedLogs)
             HydroWidgetStore.saveSnapshot(
@@ -403,6 +445,18 @@ final class WatchSyncManager: NSObject, ObservableObject {
 
     private func saveContainersUpdatedAt(_ date: Date) {
         defaults.set(date, forKey: Self.containersUpdatedAtDefaultsKey)
+    }
+
+    private var currentPreferredVolumeUnit: String? {
+        defaults.string(forKey: HydroWidgetStore.preferredVolumeUnitKey)
+    }
+
+    private var preferredVolumeUnitUpdatedAt: Date? {
+        defaults.object(forKey: Self.preferredVolumeUnitUpdatedAtDefaultsKey) as? Date
+    }
+
+    private func savePreferredVolumeUnitUpdatedAt(_ date: Date) {
+        defaults.set(date, forKey: Self.preferredVolumeUnitUpdatedAtDefaultsKey)
     }
 
     private func loadTombstones() -> [UUID: Date] {
@@ -458,7 +512,9 @@ final class WatchSyncManager: NSObject, ObservableObject {
             dailyGoalMl: currentGoalMl,
             dailyGoalUpdatedAt: goalUpdatedAt,
             containers: includeContainers ? containers : nil,
-            containersUpdatedAt: containersUpdatedAt
+            containersUpdatedAt: containersUpdatedAt,
+            preferredVolumeUnit: currentPreferredVolumeUnit,
+            preferredVolumeUnitUpdatedAt: preferredVolumeUnitUpdatedAt
         )
         #else
         return WatchSyncMerger.makeFullSnapshotPayload(
@@ -466,7 +522,9 @@ final class WatchSyncManager: NSObject, ObservableObject {
             deletedLogIDs: Set(tombstones.keys),
             deletedLogTimestamps: tombstones,
             dailyGoalMl: currentGoalMl,
-            dailyGoalUpdatedAt: goalUpdatedAt
+            dailyGoalUpdatedAt: goalUpdatedAt,
+            preferredVolumeUnit: currentPreferredVolumeUnit,
+            preferredVolumeUnitUpdatedAt: preferredVolumeUnitUpdatedAt
         )
         #endif
     }

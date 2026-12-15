@@ -1,12 +1,19 @@
 import SwiftUI
+import WidgetKit
 
 /// Vector water tumbler graphic that fills smoothly according to daily hydration progress (0.0...1.0).
 struct WaterGlassView: View {
+    @Environment(\.widgetRenderingMode) private var widgetRenderingMode
+
     let progress: Double
     var isGoalReached: Bool = false
 
     private var clampedProgress: Double {
         min(1.0, max(0.0, progress))
+    }
+
+    private var isAccentedOrVibrant: Bool {
+        widgetRenderingMode == .accented || widgetRenderingMode == .vibrant
     }
 
     var body: some View {
@@ -24,7 +31,7 @@ struct WaterGlassView: View {
             ZStack {
                 // Soft glass interior backdrop
                 TaperedGlassShape(topWidth: topWidth, bottomWidth: botWidth)
-                    .fill(Color.white.opacity(0.08))
+                    .fill(Color.white.opacity(isAccentedOrVibrant ? 0.05 : 0.08))
                     .frame(width: w, height: glassHeight)
                     .position(x: w / 2, y: topY + glassHeight / 2)
 
@@ -37,26 +44,36 @@ struct WaterGlassView: View {
 
                         // Back subtle wave layer
                         WaterWaveFillShape(phaseOffset: 1.4, amplitude: max(1.5, h * 0.015))
-                            .fill(Color(red: 0.0, green: 0.57, blue: 0.88).opacity(0.75))
+                            .fill(
+                                isAccentedOrVibrant
+                                    ? Color.white.opacity(0.45)
+                                    : Color(red: 0.0, green: 0.57, blue: 0.88).opacity(0.75)
+                            )
                             .frame(width: w, height: fillHeight + (h * 0.02))
                             .offset(y: -baseHeight)
 
                         // Front glowing water gradient
                         WaterWaveFillShape(phaseOffset: 0.3, amplitude: max(1.5, h * 0.015))
                             .fill(
-                                LinearGradient(
-                                    colors: isGoalReached
-                                        ? [
-                                            Color(red: 0.18, green: 0.91, blue: 0.88),
-                                            Color(red: 0.0, green: 0.48, blue: 0.90)
-                                        ]
-                                        : [
-                                            Color(red: 0.11, green: 0.87, blue: 0.94),
-                                            Color(red: 0.0, green: 0.43, blue: 0.90)
-                                        ],
-                                    startPoint: .top,
-                                    endPoint: .bottom
-                                )
+                                isAccentedOrVibrant
+                                    ? LinearGradient(
+                                        colors: [Color.white.opacity(0.95), Color.white.opacity(0.70)],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                    : LinearGradient(
+                                        colors: isGoalReached
+                                            ? [
+                                                Color(red: 0.18, green: 0.91, blue: 0.88),
+                                                Color(red: 0.0, green: 0.48, blue: 0.90)
+                                            ]
+                                            : [
+                                                Color(red: 0.11, green: 0.87, blue: 0.94),
+                                                Color(red: 0.0, green: 0.43, blue: 0.90)
+                                            ],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
                             )
                             .frame(width: w, height: fillHeight + (h * 0.02))
                             .offset(y: -baseHeight)
@@ -75,6 +92,7 @@ struct WaterGlassView: View {
                         .inset(by: 1)
                     )
                     .position(x: w / 2, y: topY + glassHeight / 2)
+                    .widgetAccentable()
                 }
 
                 // Thick glass base highlight
@@ -82,21 +100,26 @@ struct WaterGlassView: View {
                     topWidth: botWidth + (topWidth - botWidth) * (baseHeight / glassHeight),
                     bottomWidth: botWidth
                 )
-                .fill(Color.white.opacity(0.24))
+                .fill(Color.white.opacity(isAccentedOrVibrant ? 0.18 : 0.24))
                 .frame(width: w, height: baseHeight)
                 .position(x: w / 2, y: botY - baseHeight / 2)
 
                 // Left vertical specular glass reflection
                 SpecularHighlightShape(topWidth: topWidth, bottomWidth: botWidth, glassHeight: glassHeight)
-                    .fill(Color.white.opacity(0.22))
+                    .fill(Color.white.opacity(isAccentedOrVibrant ? 0.14 : 0.22))
                     .frame(width: w, height: glassHeight)
                     .position(x: w / 2, y: topY + glassHeight / 2)
 
                 // Crisp outer glass rim
                 TaperedGlassShape(topWidth: topWidth, bottomWidth: botWidth)
                     .stroke(
-                        isGoalReached ? Color(red: 0.85, green: 1.0, blue: 0.97) : Color.white.opacity(0.85),
-                        style: StrokeStyle(lineWidth: max(2.0, w * 0.042), lineJoin: .round)
+                        isAccentedOrVibrant
+                            ? Color.white.opacity(0.92)
+                            : (isGoalReached ? Color(red: 0.85, green: 1.0, blue: 0.97) : Color.white.opacity(0.85)),
+                        style: StrokeStyle(
+                            lineWidth: isAccentedOrVibrant ? max(2.4, w * 0.048) : max(2.0, w * 0.042),
+                            lineJoin: .round
+                        )
                     )
                     .frame(width: w, height: glassHeight)
                     .position(x: w / 2, y: topY + glassHeight / 2)
@@ -105,8 +128,9 @@ struct WaterGlassView: View {
                 if isGoalReached {
                     Image(systemName: "sparkle")
                         .font(.system(size: max(10, w * 0.16), weight: .bold))
-                        .foregroundStyle(Color(red: 0.53, green: 1.0, blue: 0.88))
+                        .foregroundStyle(isAccentedOrVibrant ? Color.white : Color(red: 0.53, green: 1.0, blue: 0.88))
                         .position(x: w / 2 + topWidth / 2 + w * 0.05, y: topY)
+                        .widgetAccentable()
                 }
             }
         }

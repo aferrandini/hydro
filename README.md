@@ -40,12 +40,13 @@
   - **CSV & JSON Export + Safe JSON Restore (`DataExportService`, `DataBackupView`)**: Export filtered history (`All History`, `Last 30 Days`, `Last 12 Months`) as RFC 4180 CSV (with formula-injection protection) or versioned JSON (`HydroBackupDocument`) via `.fileExporter` / `ShareLink`, and restore JSON backups with duplicate-free `UUID`/`presetKey` merge.
   - **Opt-In iCloud Sync (`CloudKitSyncService`)**: Private `iCloud.com.ferrandini.hydro.app` database sync (disabled by default) with automatic fallback to local `Hydro.store` storage if iCloud is unavailable.
 
-- 🌍 **English & Spanish (`es`) Localization**
+- 🌍 **English & Spanish (`es`) Localization & Dual Volume Units (`ml` / `L` / `fl oz`)**
   - Full bilingual support via Xcode String Catalog (`Hydro/Localizable.xcstrings`) with `en` source and complete `es` translations, plural rules, and VoiceOver accessibility labels.
+  - **Dual Units (`HydrationVolumeFormatter`)**: Supports `Auto (System)` (resolving US locales to `fl oz` and metric locales to `ml`/`L`) or manual overrides (`Metric (ml / L)`, `Milliliters (ml)`, `Fluid Ounces (fl oz)`) synced across iPhone, Apple Watch, Widgets, and Siri (`VolumeInputUnitAppEnum`), while keeping all SwiftData, `WatchSyncPayload`, `HealthKit`, and backup records canonically in `ml`.
   - Locale-independent SwiftData persistence: `WaterLog.containerType` remains stored as stable English keys (`Glass`, `Bottle`, `Flask`, etc.) and maps to localized display names (`Vaso`, `Botella`, `Termo`, etc.) at render time.
 
-- 🥛 **Interactive Home & Lock Screen Widgets (`WidgetKit`) + Siri Shortcuts (`AppIntents`)**
-  - `HydroWidget` extension supporting `.systemSmall`, `.systemMedium` (with last log), `.systemLarge` (pace status, recent logs, and interactive `+250 ml` / `+500 ml` / `+750 ml` buttons), and Lock Screen `.accessoryCircular`, `.accessoryRectangular`, and `.accessoryInline` widgets backed by shared App Group SwiftData storage (`group.com.ferrandini.hydro.app`).
+- 🥛 **Interactive Home, Lock Screen & StandBy Widgets (`WidgetKit`) + Siri Shortcuts (`AppIntents`)**
+  - `HydroWidget` extension supporting `.systemSmall`, `.systemMedium` (with last log), `.systemLarge` (pace status, recent logs, and interactive `+250 ml` / `+500 ml` / `+750 ml` buttons), Lock Screen (`.accessoryCircular`, `.accessoryRectangular`, `.accessoryInline`), and **iOS 17+ StandBy / Night Mode** (`widgetRenderingMode`, `showsWidgetContainerBackground`, `.widgetAccentable()`) backed by shared App Group SwiftData storage (`group.com.ferrandini.hydro.app`).
   - **Siri & Shortcuts (`HydroShortcutsProvider`)**: 5 localized English & Spanish voice shortcuts (`Log250MlIntent`, `Log500MlIntent`, `Log750MlIntent`, `LogCustomWaterIntent`, `GetHydrationProgressIntent`, `GetRemainingWaterIntent`) executed through `HydrationService`.
   - Fixed 75% water-glass `AppIcon` bundled in `Assets.xcassets`.
 
@@ -67,7 +68,7 @@ Hydro/
 ├── Hydro.entitlements             # App Group, HealthKit, WeatherKit & iCloud CloudKit entitlements
 ├── Localization.swift             # HydroBundle & L10n localization lookup helper
 ├── ReminderScheduler.swift        # Configurable hourly local notifications (08:00–22:00 default)
-├── Localizable.xcstrings          # String Catalog (479 entries: en source + es translations)
+├── Localizable.xcstrings          # String Catalog (521 entries: en source + es translations)
 ├── en.lproj/
 │   ├── AppShortcuts.strings       # English Siri App Shortcut phrases
 │   └── InfoPlist.strings          # English HealthKit usage descriptions
@@ -100,6 +101,7 @@ Hydro/
 ├── Services/
 │   ├── HydrationCalculator.swift  # Shared pure domain calculations, IntakeSource & validation
 │   ├── HydrationService.swift     # Central @MainActor CRUD, safe undo, containers & widget/Watch sync
+│   ├── HydrationVolumeFormatter.swift # Metric (ml/L) <-> US fl oz formatter, bounds & presets
 │   └── DataExportService.swift    # RFC 4180 CSV export, versioned JSON backup & safe merge import
 ├── Theme/
 │   └── HydroTheme.swift           # Shared brand colors, hex parser & cross-platform backgrounds
@@ -145,7 +147,7 @@ HydroWidget/                       # Interactive WidgetKit extension (Home & Loc
 ├── HydroWidget.swift              # Shared-store TimelineProvider & WidgetBundle entry point
 ├── HydroWidgetView.swift          # Small, Medium, Large (interactive) & Lock Screen layouts
 └── WaterGlassView.swift           # Vector filling water glass graphic
-HydroTests/                        # Unit test suite (115 tests across 20 suites)
+HydroTests/                        # Unit test suite (123 tests across 21 suites)
 Hydro.xcodeproj/                   # Xcode project (Hydro, HydroWatch, HydroWidget, HydroWatchWidget, HydroTests)
 Package.swift                      # Swift Package manifest (defaultLocalization: "en")
 docs/
@@ -239,9 +241,10 @@ xcodebuild \
 
 ## 🧪 Testing
 
-Hydro includes a comprehensive test suite in `HydroTests/` (115 tests across 20 suites) verifying:
+Hydro includes a comprehensive test suite in `HydroTests/` (123 tests across 21 suites) verifying:
 - `WaterLog` model creation, formatting, and localized container names
 - `HydrationService` validation (`> 0`, `<= 5000 ml`, finite, duplicate UUID prevention), editing, safe single-entry undo, and `CustomContainer` CRUD/seeding/reordering (`HydrationServiceTests`)
+- Dual volume units (`UnitSupportTests`: `Auto (System)` resolution, exact `ml ↔ fl oz` round-trips, invariant canonical `ml` storage, natural `fl oz` bounds/presets, `WatchSyncPayload` unit sync, Siri `LogCustomWaterIntent` `fl oz` logging, Spanish unit strings)
 - Non-destructive SQLite migration from `HydroSchemaV1` to `HydroSchemaV2`, automatic startup incorporation of legacy App Group & sandbox `default.store` databases into an existing `Hydro.store` (including temp-copy `PRAGMA wal_checkpoint(TRUNCATE);` WAL replay, `SQLite3` fallback, and `.v1backup` recovery), and per-key `UserDefaults` migration (`HydroMigrationTests`, `WidgetAndIntentsTests`)
 - CSV RFC 4180 export with formula-injection protection, `ExportTimeRange` filtering, versioned JSON backup round-trip & duplicate-free merge import, CloudKit schema defaults compatibility + local `Hydro.store` fallback, `CloudKitSyncService` opt-in state, and Spanish P4 strings (`DataExportAndCloudKitTests`)
 - Opt-in adaptive daily goal adjustments from `HKWorkout` & `WeatherKit` heat/humidity (`AdaptiveGoalEngineTests`: 50 ml rounding, `+1,000 ml` / `5,000 ml` caps, midnight & DST reset, Apply/Dismiss/Auto-Apply, zero-prompt & offline fallbacks, Spanish localization)
@@ -257,7 +260,7 @@ Hydro includes a comprehensive test suite in `HydroTests/` (115 tests across 20 
 - SwiftData insertion and deletion operations
 - Two-way Watch sync payload encoding/decoding, UUID deduplication, timestamped deletion tombstones, edit merging, and goal resolution (`WatchSyncPayloadTests`)
 - Widget snapshot formatting (`HydroWidgetDataTests`)
-- Spanish (`es`) String Catalog completeness (479 entries), plurals, and `.lproj` bundle lookup (`LocalizationTests`)
+- Spanish (`es`) String Catalog completeness (521 entries), plurals, and `.lproj` bundle lookup (`LocalizationTests`)
 
 To run the unit tests via Swift Package Manager or `xcodebuild`:
 

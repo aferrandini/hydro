@@ -125,6 +125,7 @@ enum PendingSyncOperation: Codable, Equatable, Sendable {
     case delete(id: UUID, deletedAt: Date)
     case goalUpdate(goalMl: Double, updatedAt: Date)
     case containerCatalog(containers: [WatchCustomContainerDTO], updatedAt: Date)
+    case preferredVolumeUnit(rawValue: String, updatedAt: Date)
 
     var targetLogID: UUID? {
         switch self {
@@ -132,7 +133,7 @@ enum PendingSyncOperation: Codable, Equatable, Sendable {
             return dto.id
         case .delete(let id, _):
             return id
-        case .goalUpdate, .containerCatalog:
+        case .goalUpdate, .containerCatalog, .preferredVolumeUnit:
             return nil
         }
     }
@@ -144,6 +145,11 @@ enum PendingSyncOperation: Codable, Equatable, Sendable {
 
     var isContainerCatalog: Bool {
         if case .containerCatalog = self { return true }
+        return false
+    }
+
+    var isPreferredVolumeUnit: Bool {
+        if case .preferredVolumeUnit = self { return true }
         return false
     }
 }
@@ -232,6 +238,8 @@ struct WatchSyncPayload: Codable, Equatable, Sendable {
     var dailyGoalUpdatedAt: Date?
     var containers: [WatchCustomContainerDTO]?
     var containersUpdatedAt: Date?
+    var preferredVolumeUnit: String?
+    var preferredVolumeUnitUpdatedAt: Date?
     var sentAt: Date
 
     init(
@@ -242,6 +250,8 @@ struct WatchSyncPayload: Codable, Equatable, Sendable {
         dailyGoalUpdatedAt: Date? = nil,
         containers: [WatchCustomContainerDTO]? = nil,
         containersUpdatedAt: Date? = nil,
+        preferredVolumeUnit: String? = nil,
+        preferredVolumeUnitUpdatedAt: Date? = nil,
         sentAt: Date = .now
     ) {
         self.logs = logs
@@ -251,6 +261,8 @@ struct WatchSyncPayload: Codable, Equatable, Sendable {
         self.dailyGoalUpdatedAt = dailyGoalUpdatedAt
         self.containers = containers
         self.containersUpdatedAt = containersUpdatedAt
+        self.preferredVolumeUnit = preferredVolumeUnit
+        self.preferredVolumeUnitUpdatedAt = preferredVolumeUnitUpdatedAt
         self.sentAt = sentAt
     }
 
@@ -280,8 +292,34 @@ enum WatchSyncMerger {
         let affectedLogIDs: Set<UUID>
         let resolvedGoalMl: Double?
         let resolvedGoalUpdatedAt: Date?
+        let resolvedPreferredVolumeUnit: String?
+        let resolvedPreferredVolumeUnitUpdatedAt: Date?
         let knownDeletedIDs: Set<UUID>
         let resolvedTombstones: [UUID: Date]
+
+        init(
+            insertedCount: Int,
+            updatedCount: Int,
+            deletedCount: Int,
+            affectedLogIDs: Set<UUID>,
+            resolvedGoalMl: Double?,
+            resolvedGoalUpdatedAt: Date?,
+            resolvedPreferredVolumeUnit: String? = nil,
+            resolvedPreferredVolumeUnitUpdatedAt: Date? = nil,
+            knownDeletedIDs: Set<UUID>,
+            resolvedTombstones: [UUID: Date]
+        ) {
+            self.insertedCount = insertedCount
+            self.updatedCount = updatedCount
+            self.deletedCount = deletedCount
+            self.affectedLogIDs = affectedLogIDs
+            self.resolvedGoalMl = resolvedGoalMl
+            self.resolvedGoalUpdatedAt = resolvedGoalUpdatedAt
+            self.resolvedPreferredVolumeUnit = resolvedPreferredVolumeUnit
+            self.resolvedPreferredVolumeUnitUpdatedAt = resolvedPreferredVolumeUnitUpdatedAt
+            self.knownDeletedIDs = knownDeletedIDs
+            self.resolvedTombstones = resolvedTombstones
+        }
     }
 
     struct ContainerMergeResult: Equatable, Sendable {
@@ -307,6 +345,8 @@ enum WatchSyncMerger {
             filtered.removeAll { $0.isGoalUpdate }
         } else if operation.isContainerCatalog {
             filtered.removeAll { $0.isContainerCatalog }
+        } else if operation.isPreferredVolumeUnit {
+            filtered.removeAll { $0.isPreferredVolumeUnit }
         }
         filtered.append(operation)
         return filtered
@@ -323,6 +363,7 @@ enum WatchSyncMerger {
         var deletedTimestamps: [UUID: Date] = [:]
         var latestGoal: (ml: Double, updatedAt: Date)?
         var latestContainers: (dtos: [WatchCustomContainerDTO], updatedAt: Date)?
+        var latestVolumeUnit: (rawValue: String, updatedAt: Date)?
 
         for op in operations {
             switch op {
@@ -352,6 +393,14 @@ enum WatchSyncMerger {
                 } else {
                     latestContainers = (containers, updatedAt)
                 }
+            case .preferredVolumeUnit(let rawValue, let updatedAt):
+                if let current = latestVolumeUnit {
+                    if updatedAt >= current.updatedAt {
+                        latestVolumeUnit = (rawValue, updatedAt)
+                    }
+                } else {
+                    latestVolumeUnit = (rawValue, updatedAt)
+                }
             }
         }
 
@@ -364,6 +413,8 @@ enum WatchSyncMerger {
             dailyGoalUpdatedAt: latestGoal?.updatedAt,
             containers: latestContainers?.dtos,
             containersUpdatedAt: latestContainers?.updatedAt,
+            preferredVolumeUnit: latestVolumeUnit?.rawValue,
+            preferredVolumeUnitUpdatedAt: latestVolumeUnit?.updatedAt,
             sentAt: sentAt
         )
     }
@@ -411,6 +462,8 @@ enum WatchSyncMerger {
         knownDeletedIDs: Set<UUID>,
         currentGoalMl: Double,
         currentGoalUpdatedAt: Date?,
+        currentPreferredVolumeUnit: String? = nil,
+        currentPreferredVolumeUnitUpdatedAt: Date? = nil,
         insert: (WaterLog) -> Void,
         update: ((WaterLog, WatchWaterLogDTO) -> Void)? = nil,
         delete: (WaterLog) -> Void
@@ -422,6 +475,8 @@ enum WatchSyncMerger {
             knownDeletedTimestamps: legacyMap,
             currentGoalMl: currentGoalMl,
             currentGoalUpdatedAt: currentGoalUpdatedAt,
+            currentPreferredVolumeUnit: currentPreferredVolumeUnit,
+            currentPreferredVolumeUnitUpdatedAt: currentPreferredVolumeUnitUpdatedAt,
             insert: insert,
             update: update,
             delete: delete
@@ -436,6 +491,8 @@ enum WatchSyncMerger {
         knownDeletedTimestamps: [UUID: Date],
         currentGoalMl: Double,
         currentGoalUpdatedAt: Date?,
+        currentPreferredVolumeUnit: String? = nil,
+        currentPreferredVolumeUnitUpdatedAt: Date? = nil,
         insert: (WaterLog) -> Void,
         update: ((WaterLog, WatchWaterLogDTO) -> Void)? = nil,
         delete: (WaterLog) -> Void
@@ -544,6 +601,24 @@ enum WatchSyncMerger {
             }
         }
 
+        // 4. Resolve preferred volume unit using latest-write-wins timestamp comparison.
+        var resolvedUnit: String?
+        var resolvedUnitUpdatedAt: Date?
+        if let incomingUnit = payload.preferredVolumeUnit,
+           VolumeUnitPreference(rawValue: incomingUnit) != nil {
+            let incomingDate = payload.preferredVolumeUnitUpdatedAt ?? payload.sentAt
+            let shouldAccept: Bool
+            if let currentPreferredVolumeUnitUpdatedAt {
+                shouldAccept = incomingDate > currentPreferredVolumeUnitUpdatedAt
+            } else {
+                shouldAccept = incomingUnit != (currentPreferredVolumeUnit ?? VolumeUnitPreference.automatic.rawValue)
+            }
+            if shouldAccept {
+                resolvedUnit = incomingUnit
+                resolvedUnitUpdatedAt = incomingDate
+            }
+        }
+
         return MergeResult(
             insertedCount: insertedCount,
             updatedCount: updatedCount,
@@ -551,6 +626,8 @@ enum WatchSyncMerger {
             affectedLogIDs: affectedIDs,
             resolvedGoalMl: resolvedGoalMl,
             resolvedGoalUpdatedAt: resolvedGoalUpdatedAt,
+            resolvedPreferredVolumeUnit: resolvedUnit,
+            resolvedPreferredVolumeUnitUpdatedAt: resolvedUnitUpdatedAt,
             knownDeletedIDs: Set(resolvedTombstones.keys),
             resolvedTombstones: resolvedTombstones
         )
@@ -685,6 +762,8 @@ enum WatchSyncMerger {
         dailyGoalUpdatedAt: Date?,
         containers: [CustomContainer]? = nil,
         containersUpdatedAt: Date? = nil,
+        preferredVolumeUnit: String? = nil,
+        preferredVolumeUnitUpdatedAt: Date? = nil,
         sentAt: Date = .now
     ) -> WatchSyncPayload {
         let sortedDeletedIDs = deletedLogIDs.sorted { $0.uuidString < $1.uuidString }
@@ -702,6 +781,8 @@ enum WatchSyncMerger {
             dailyGoalUpdatedAt: dailyGoalUpdatedAt,
             containers: containerDTOs,
             containersUpdatedAt: containerDTOs != nil ? (containersUpdatedAt ?? sentAt) : nil,
+            preferredVolumeUnit: preferredVolumeUnit,
+            preferredVolumeUnitUpdatedAt: preferredVolumeUnitUpdatedAt,
             sentAt: sentAt
         )
     }

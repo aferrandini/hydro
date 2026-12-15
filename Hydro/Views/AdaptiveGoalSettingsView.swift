@@ -7,6 +7,11 @@ import UIKit
 struct AdaptiveGoalSettingsView: View {
     @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var coordinator: AdaptiveGoalCoordinator
+    @AppStorage(HydroWidgetStore.preferredVolumeUnitKey) private var preferredVolumeUnitRaw: String = VolumeUnitPreference.automatic.rawValue
+
+    private var volumeUnitPreference: VolumeUnitPreference {
+        VolumeUnitPreference(rawValue: preferredVolumeUnitRaw) ?? .automatic
+    }
 
     private var evaluation: AdaptiveGoalEvaluation {
         coordinator.evaluation
@@ -44,7 +49,7 @@ struct AdaptiveGoalSettingsView: View {
             HStack {
                 Text(L10n.string("Base Daily Goal"))
                 Spacer()
-                Text(L10n.string("\(Int(evaluation.baseGoalMl)) ml"))
+                Text(HydrationVolumeFormatter.format(amountMl: evaluation.baseGoalMl, preference: volumeUnitPreference))
                     .fontDesign(.rounded)
                     .foregroundStyle(.secondary)
             }
@@ -53,7 +58,7 @@ struct AdaptiveGoalSettingsView: View {
                 Text(L10n.string("Suggested Boost"))
                 Spacer()
                 Text(evaluation.suggestedAdjustmentMl > 0
-                     ? "+\(Int(evaluation.suggestedAdjustmentMl)) ml"
+                     ? HydrationVolumeFormatter.format(amountMl: evaluation.suggestedAdjustmentMl, preference: volumeUnitPreference, signed: true)
                      : L10n.string("None"))
                     .fontDesign(.rounded)
                     .foregroundStyle(evaluation.suggestedAdjustmentMl > 0 ? .orange : .secondary)
@@ -62,7 +67,7 @@ struct AdaptiveGoalSettingsView: View {
             HStack {
                 Text(L10n.string("Effective Today"))
                 Spacer()
-                Text(L10n.string("\(Int(evaluation.effectiveGoalMl)) ml"))
+                Text(HydrationVolumeFormatter.format(amountMl: evaluation.effectiveGoalMl, preference: volumeUnitPreference))
                     .font(.headline)
                     .fontDesign(.rounded)
                     .foregroundStyle(evaluation.isAppliedToday ? .orange : .primary)
@@ -72,8 +77,13 @@ struct AdaptiveGoalSettingsView: View {
                 Button {
                     coordinator.applySuggestedAdjustmentToday()
                 } label: {
+                    let boostText = HydrationVolumeFormatter.format(
+                        amountMl: evaluation.suggestedAdjustmentMl,
+                        preference: volumeUnitPreference,
+                        signed: true
+                    )
                     Label(
-                        L10n.string("Apply Today (+\(Int(evaluation.suggestedAdjustmentMl)) ml)"),
+                        L10n.string("Apply Today (\(boostText))"),
                         systemImage: "checkmark.circle.fill"
                     )
                     .foregroundStyle(.orange)
@@ -138,7 +148,11 @@ struct AdaptiveGoalSettingsView: View {
                 HStack {
                     Text(L10n.string("Workout Supplement"))
                     Spacer()
-                    Text("+\(Int(evaluation.workoutBonusMl)) ml")
+                    Text(HydrationVolumeFormatter.format(
+                        amountMl: evaluation.workoutBonusMl,
+                        preference: volumeUnitPreference,
+                        signed: evaluation.workoutBonusMl > 0
+                    ))
                         .fontDesign(.rounded)
                         .foregroundStyle(evaluation.workoutBonusMl > 0 ? .green : .secondary)
                 }
@@ -214,7 +228,11 @@ struct AdaptiveGoalSettingsView: View {
                 HStack {
                     Text(L10n.string("Weather Supplement"))
                     Spacer()
-                    Text("+\(Int(evaluation.weatherBonusMl)) ml")
+                    Text(HydrationVolumeFormatter.format(
+                        amountMl: evaluation.weatherBonusMl,
+                        preference: volumeUnitPreference,
+                        signed: evaluation.weatherBonusMl > 0
+                    ))
                         .fontDesign(.rounded)
                         .foregroundStyle(evaluation.weatherBonusMl > 0 ? .orange : .secondary)
                 }
@@ -261,7 +279,11 @@ struct AdaptiveGoalSettingsView: View {
             HStack {
                 Text(L10n.string("Daily Supplement Cap"))
                 Spacer()
-                Text("+\(Int(coordinator.config.maxCombinedAdjustmentMl)) ml")
+                Text(HydrationVolumeFormatter.format(
+                    amountMl: coordinator.config.maxCombinedAdjustmentMl,
+                    preference: volumeUnitPreference,
+                    signed: true
+                ))
                     .fontDesign(.rounded)
                     .foregroundStyle(.secondary)
             }
@@ -269,7 +291,10 @@ struct AdaptiveGoalSettingsView: View {
             HStack {
                 Text(L10n.string("Maximum Total Target"))
                 Spacer()
-                Text(L10n.string("\(Int(HydrationCalculator.maxDailyGoalMl)) ml"))
+                Text(HydrationVolumeFormatter.format(
+                    amountMl: HydrationCalculator.maxDailyGoalMl,
+                    preference: volumeUnitPreference
+                ))
                     .fontDesign(.rounded)
                     .foregroundStyle(.secondary)
             }

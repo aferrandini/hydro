@@ -1,7 +1,7 @@
 # Backlog Priorizado Post-2.0 — Hydro
 
 **Fecha:** 2026-12-15  
-**Línea base:** Hydro `1.6.0` (Build 7) — Fases 0–7 + P1–P4 (`115/115` tests en `20` suites; targets `Hydro`, `HydroWatch`, `HydroWidget`, `HydroWatchWidget`, `HydroTests`)  
+**Línea base:** Hydro `1.7.0` (Build 8) — Fases 0–7 + P1–P5 (`123/123` tests en `21` suites; targets `Hydro`, `HydroWatch`, `HydroWidget`, `HydroWatchWidget`, `HydroTests`)  
 **Documento relacionado:** [PROJECT_STATUS.md](../PROJECT_STATUS.md) · [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ---
@@ -14,7 +14,7 @@
 | **P2** | Sincronización de recipientes personalizados iPhone ↔ Apple Watch *(🟢 Completado)* | `CustomContainer.swift`, `WatchSyncPayload.swift`, `WatchSyncManager.swift`, `HydrationService.swift`, `WatchContentView.swift`, `WatchSettingsView.swift` | Extensión retrocompatible `WatchCustomContainerDTO` + `PendingSyncOperation.containerCatalog` sobre `WCSession` (`HydroSchemaV2` sin cambios) |
 | **P3** | Meta diaria adaptativa por entrenamiento y clima *(🟢 Completado)* | `AdaptiveGoalEngine.swift`, `WeatherContextService.swift`, `AdaptiveGoalCoordinator.swift`, `HealthKitService.swift`, `AdaptiveGoalSettingsView.swift`, `HydrationInsightCard.swift` | HealthKit (`HKWorkout`), `WeatherKit` + `CoreLocation` (`kCLLocationAccuracyKilometer`, opt-in estricto), entitlements `com.apple.developer.weatherkit` |
 | **P4** | Exportación de datos (CSV / JSON) y copia/sincronización en iCloud (CloudKit) *(🟢 Completado)* | `DataExportService.swift`, `CloudKitSyncService.swift`, `DataBackupView.swift`, `HydroSchema.swift`, `WaterLog.swift`, `CustomContainer.swift`, `Hydro.entitlements` | `CloudKit` (`iCloud.com.ferrandini.hydro.app`, opt-in con fallback local), `UniformTypeIdentifiers` (`.fileExporter` / `ShareLink` / `.fileImporter`) |
-| **P5** | Soporte dual de unidades (`ml` / `L` / `fl oz`) y modo StandBy | `HydroWidgetData.swift`, `WaterLog.swift`, `HydrationCalculator.swift`, `HydroWidgetView.swift`, vistas iOS/Watch | `HydroWidgetStore.sharedDefaults()` (`group.com.ferrandini.hydro.app`), iOS 17+ `WidgetKit` |
+| **P5** | Soporte dual de unidades (`ml` / `L` / `fl oz`) y modo StandBy *(🟢 Completado)* | `HydrationVolumeFormatter.swift`, `HydroWidgetData.swift`, `WatchSyncPayload.swift`, `WatchSyncManager.swift`, `HydroAppIntents.swift`, `HydroWidgetView.swift`, `WaterGlassView.swift`, `HydroWatchWidgetView.swift`, vistas iOS/Watch | `HydroWidgetStore.sharedDefaults()` (`group.com.ferrandini.hydro.app`), `WatchConnectivity`, iOS 17+ `WidgetKit` StandBy |
 
 ---
 
@@ -157,11 +157,11 @@ Adaptar la presentación y entrada de datos a preferencias métricas e imperiale
 - **Consistencia entre targets:** Al residir la preferencia en `HydroWidgetStore.sharedDefaults()`, la app iOS, `HydroWidget` y `HydroAppIntents` reflejan el cambio de inmediato tras llamar a `HydroWidgetStore.reloadWidgets(force: true)`.
 - **StandBy & Night Mode (`WidgetKit`):** En modo StandBy Night Mode (tinte rojo en iOS) o `.showsWidgetContainerBackground == false`, los gradientes de fondo oscuros pueden ocultarse automáticamente o renderizarse en modo `.vibrant`/`.accented`; ajustar grosores de trazo del anillo/vaso, jerarquía tipográfica (`fontDesign(.rounded)`), padding seguro y legibilidad de los números grandes sin recorte en `.systemSmall`.
 
-### Criterios de aceptación
-- [ ] Selector de unidad (`ml` / `L` / `fl oz`) en `SettingsView` persistido en App Group `UserDefaults` y reflejado en tiempo real en toda la UI iOS, `HydroWidget` y diálogos de Siri (sin alterar los valores reales `amountMl` en SwiftData ni `HealthKit` `HKUnit.literUnit(with: .milli)`).
-- [ ] Entrada personalizada (`CustomIntakeSheet`, `WatchCustomIntakeView` y `LogCustomWaterIntent`) acepta importes en la unidad activa y valida los límites equivalentes a `1...5000 ml`.
-- [ ] En `HydroWidget`, las vistas `.systemSmall` y `.accessoryRectangular` se ven nítidas en modo StandBy con `.containerBackground` desactivado / `widgetRenderingMode` `.accented` y `.vibrant`, sin truncamiento de texto ni pérdida de contraste.
-- [ ] Pruebas unitarias en `HydroTests` cubren conversiones ida y vuelta `ml ↔ fl oz ↔ L`, redondeos de presentación, cero deriva en datos históricos al cambiar de unidad y nuevas claves `en`/`es` en `Localizable.xcstrings`.
+### Criterios de aceptación *(Completados en código y tests automatizados; pendiente validación visual en dispositivo físico en modo StandBy / Night Mode)*
+- [x] Selector de unidad (`Auto (System)`, `Metric (ml / L)`, `Milliliters (ml)`, `Fluid Ounces (fl oz)` vía `VolumeUnitPreference`) en `SettingsView` y `WatchSettingsView` persistido en App Group `UserDefaults` (`preferredVolumeUnit` + sync `WatchSyncPayload` con LWW) y reflejado en todas las vistas iOS/Watch, `HydroWidget`, `HydroWatchWidget` y diálogos de Siri (sin alterar `amountMl` en SwiftData ni `HKUnit.literUnit(with: .milli)` en `HealthKitService`).
+- [x] Entrada personalizada (`CustomIntakeSheet`, `WatchCustomIntakeView`, `ContainersManagementView` y `LogCustomWaterIntent` con `VolumeInputUnitAppEnum`) acepta `ml` o `fl oz` (`2...100 fl oz` paso `0.5`, deltas `-4/-2/+2/+4/+8 fl oz`, metas `17...169 fl oz`) y valida equivalentes dentro de `1...5000 ml`.
+- [x] `HydroWidgetView`, `WaterGlassView` y `HydroWatchWidgetView` adaptan trazos, `.widgetAccentable()`, `.monospacedDigit()` y contraste para `@Environment(\.widgetRenderingMode)` (`.fullColor`, `.accented`, `.vibrant`) y `@Environment(\.showsWidgetContainerBackground)` en StandBy y Night Mode sin recorte de cifras.
+- [x] `HydroTests/UnitSupportTests.swift` cubre resolución `Auto (System)` (`en_US` vs `es_ES`), conversiones exactas `1 fl oz = 29.5735295625 ml`, invariancia histórica en `WaterLog`, límites/presets naturales en `fl oz`, sync `WatchSyncPayload`, Siri `LogCustomWaterIntent` en `fl oz` y localización `en`/`es` (`521` claves en `Localizable.xcstrings`, `123/123` tests en `21` suites).
 
 ---
 
@@ -170,4 +170,4 @@ Adaptar la presentación y entrada de datos a preferencias métricas e imperiale
 - **Sin regresiones en migración ni datos existentes:** Toda evolución de esquema (`HydroSchemaV3` o superior) debe integrarse en `HydroMigrationPlan` manteniendo la incorporación no destructiva de `HydroModelContainerFactory` y las pruebas de `HydroMigrationTests`.
 - **Concurrencia estricta Swift 6:** Compilación limpia bajo `swift build -Xswiftc -strict-concurrency=complete` sin introducir warnings de aislamiento o data races.
 - **Localización bilingüe completa:** Todas las nuevas cadenas visibles y frases de Siri/widgets deben añadirse en inglés y español en `Hydro/Localizable.xcstrings` (y `.strings` cuando aplique) y validarse con `xcrun xcstringstool compile --dry-run`.
-- **Cobertura automatizada:** Cada iniciativa debe incorporar tests deterministas en `HydroTests/` ejecutables vía `swift test` (manteniendo el 100% de suite verde sobre la línea base actual `115/115`).
+- **Cobertura automatizada:** Cada iniciativa debe incorporar tests deterministas en `HydroTests/` ejecutables vía `swift test` (manteniendo el 100% de suite verde sobre la línea base actual `123/123`).

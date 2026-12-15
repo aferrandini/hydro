@@ -7,6 +7,7 @@ struct ContentView: View {
     @EnvironmentObject private var hydrationService: HydrationService
     @EnvironmentObject private var adaptiveGoalCoordinator: AdaptiveGoalCoordinator
     @AppStorage("dailyGoalMl") private var dailyGoalMl: Double = 2000.0
+    @AppStorage(HydroWidgetStore.preferredVolumeUnitKey) private var preferredVolumeUnitRaw: String = VolumeUnitPreference.automatic.rawValue
     @AppStorage("reminderStartHour") private var reminderStartHour: Int = ReminderScheduler.defaultStartHour
     @AppStorage("reminderEndHour") private var reminderEndHour: Int = ReminderScheduler.defaultEndHour
     @AppStorage("smartInsightsEnabled") private var smartInsightsEnabled: Bool = true
@@ -38,6 +39,10 @@ struct ContentView: View {
     }
 
     // MARK: - Computed Properties
+
+    private var volumeUnitPreference: VolumeUnitPreference {
+        VolumeUnitPreference(rawValue: preferredVolumeUnitRaw) ?? .automatic
+    }
 
     private var filteredTodayLogs: [WaterLog] {
         let calendar = Calendar.current
@@ -198,7 +203,8 @@ struct ContentView: View {
                 }
             } message: {
                 if let target = pendingDeleteLog {
-                    Text(L10n.string("Remove \(Int(target.amountMl)) ml (\(target.localizedContainerName))?"))
+                    let amountText = HydrationVolumeFormatter.format(amountMl: target.amountMl, preference: volumeUnitPreference)
+                    Text(L10n.string("Remove \(amountText) (\(target.localizedContainerName))?"))
                 }
             }
             .sensoryFeedback(.impact(weight: .medium), trigger: addFeedbackTrigger)
@@ -264,7 +270,8 @@ struct ContentView: View {
 
             if let amount = hydrationService.lastAddedAmountMl,
                let name = hydrationService.lastAddedContainerName {
-                Text(L10n.string("Added \(Int(amount)) ml · \(name)"))
+                let amountText = HydrationVolumeFormatter.format(amountMl: amount, preference: volumeUnitPreference)
+                Text(L10n.string("Added \(amountText) · \(name)"))
                     .font(.subheadline)
                     .foregroundStyle(.primary)
                     .lineLimit(1)
@@ -320,7 +327,8 @@ struct ContentView: View {
                     .font(.headline)
                     .foregroundStyle(.white)
 
-                Text(L10n.string("You've logged \(Int(todayTotalMl)) ml today. Great job staying hydrated!"))
+                let totalText = HydrationVolumeFormatter.format(amountMl: todayTotalMl, preference: volumeUnitPreference)
+                Text(L10n.string("You've logged \(totalText) today. Great job staying hydrated!"))
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.9))
             }
@@ -438,7 +446,7 @@ struct ContentView: View {
 
                 if !filteredTodayLogs.isEmpty {
                     let entriesLabel = L10n.string("\(filteredTodayLogs.count) entries")
-                    let totalLabel = L10n.string("\(Int(todayTotalMl)) ml")
+                    let totalLabel = HydrationVolumeFormatter.format(amountMl: todayTotalMl, preference: volumeUnitPreference)
                     Text("\(entriesLabel) · \(totalLabel)")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -488,7 +496,12 @@ struct ContentView: View {
                     Spacer()
 
                     // Amount pill
-                    Text(L10n.string("+\(Int(log.amountMl)) ml"))
+                    let signedAmount = HydrationVolumeFormatter.format(
+                        amountMl: log.amountMl,
+                        preference: volumeUnitPreference,
+                        signed: true
+                    )
+                    Text(signedAmount)
                         .font(.subheadline.weight(.bold))
                         .fontDesign(.rounded)
                         .foregroundStyle(log.containerColor)
@@ -497,7 +510,7 @@ struct ContentView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("\(log.localizedContainerName), \(L10n.string("+\(Int(log.amountMl)) ml")), \(log.timestamp.formatted(date: .omitted, time: .shortened))")
+            .accessibilityLabel("\(log.localizedContainerName), \(HydrationVolumeFormatter.format(amountMl: log.amountMl, preference: volumeUnitPreference, signed: true)), \(log.timestamp.formatted(date: .omitted, time: .shortened))")
             .accessibilityHint(L10n.string("Double tap to edit entry"))
 
             // Confirmed delete button
@@ -511,7 +524,7 @@ struct ContentView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(L10n.string("Delete log of \(Int(log.amountMl)) milliliters"))
+            .accessibilityLabel(L10n.string("Delete log of \(HydrationVolumeFormatter.accessibleVolume(amountMl: log.amountMl, preference: volumeUnitPreference))"))
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
@@ -532,7 +545,10 @@ struct ContentView: View {
                 .fontWeight(.medium)
                 .foregroundStyle(.secondary)
 
-            Text(L10n.string("Tap +250 ml, +500 ml, or +750 ml to record your water intake."))
+            let preset1 = HydrationVolumeFormatter.format(amountMl: 250, preference: volumeUnitPreference, signed: true)
+            let preset2 = HydrationVolumeFormatter.format(amountMl: 500, preference: volumeUnitPreference, signed: true)
+            let preset3 = HydrationVolumeFormatter.format(amountMl: 750, preference: volumeUnitPreference, signed: true)
+            Text(L10n.string("Tap \(preset1), \(preset2), or \(preset3) to record your water intake."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

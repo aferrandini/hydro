@@ -4,6 +4,7 @@ import SwiftData
 /// Apple Watch settings view for adjusting daily hydration target and inspecting iPhone sync status.
 struct WatchSettingsView: View {
     @AppStorage("dailyGoalMl") private var dailyGoalMl: Double = 2000.0
+    @AppStorage(HydroWidgetStore.preferredVolumeUnitKey) private var preferredVolumeUnitRaw: String = VolumeUnitPreference.automatic.rawValue
     @ObservedObject private var syncManager = WatchSyncManager.shared
     @Query(
         filter: #Predicate<CustomContainer> { $0.isActive },
@@ -12,15 +13,46 @@ struct WatchSettingsView: View {
     )
     private var activeContainers: [CustomContainer]
 
-    private let goalPresets: [Double] = [1500, 2000, 2500, 3000]
+    private var volumeUnitPreference: VolumeUnitPreference {
+        VolumeUnitPreference(rawValue: preferredVolumeUnitRaw) ?? .automatic
+    }
+
+    private var goalInputUnit: IntakeInputUnit {
+        HydrationVolumeFormatter.resolveInputUnit(preference: volumeUnitPreference)
+    }
+
+    private var goalBounds: HydrationVolumeFormatter.InputBounds {
+        HydrationVolumeFormatter.dailyGoalInputBounds(preference: volumeUnitPreference)
+    }
+
+    private var goalInputBinding: Binding<Double> {
+        Binding(
+            get: {
+                HydrationVolumeFormatter.dailyGoalInputValue(fromMl: dailyGoalMl, preference: volumeUnitPreference)
+            },
+            set: { newValue in
+                dailyGoalMl = HydrationVolumeFormatter.dailyGoalMl(fromInputValue: newValue, preference: volumeUnitPreference)
+            }
+        )
+    }
+
+    private var goalPresets: [Double] {
+        HydrationVolumeFormatter.dailyGoalPresetsMl(preference: volumeUnitPreference)
+    }
 
     var body: some View {
         NavigationStack {
             List {
-                // Daily Goal Section
+                // Daily Goal & Volume Unit Section
                 Section {
+                    Picker(L10n.string("Volume Unit"), selection: $preferredVolumeUnitRaw) {
+                        ForEach(VolumeUnitPreference.allCases) { option in
+                            Text(option.localizedTitle).tag(option.rawValue)
+                        }
+                    }
+
                     VStack(spacing: 8) {
-                        Text(L10n.string("\(Int(dailyGoalMl)) ml"))
+                        Text(HydrationVolumeFormatter.format(amountMl: dailyGoalMl, preference: volumeUnitPreference))
                             .font(.system(size: 24, weight: .bold, design: .rounded))
                             .foregroundStyle(Color.cyan)
                             .contentTransition(.numericText())
@@ -31,32 +63,32 @@ struct WatchSettingsView: View {
 
                         HStack(spacing: 10) {
                             Button {
-                                adjustGoal(by: -50)
+                                adjustGoal(byInputSteps: -1)
                             } label: {
                                 Image(systemName: "minus")
                                     .frame(maxWidth: .infinity)
                             }
                             .buttonStyle(.bordered)
-                            .accessibilityLabel(L10n.string("Decrease by 50 ml"))
+                            .accessibilityLabel(goalInputUnit == .fluidOuncesUS ? L10n.string("Decrease by 1 fl oz") : L10n.string("Decrease by 50 ml"))
 
                             Button {
-                                adjustGoal(by: 50)
+                                adjustGoal(byInputSteps: 1)
                             } label: {
                                 Image(systemName: "plus")
                                     .frame(maxWidth: .infinity)
                             }
                             .buttonStyle(.bordered)
-                            .accessibilityLabel(L10n.string("Increase by 50 ml"))
+                            .accessibilityLabel(goalInputUnit == .fluidOuncesUS ? L10n.string("Increase by 1 fl oz") : L10n.string("Increase by 50 ml"))
                         }
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 4)
                     .focusable(true)
                     .digitalCrownRotation(
-                        $dailyGoalMl,
-                        from: HydrationCalculator.minDailyGoalMl,
-                        through: HydrationCalculator.maxDailyGoalMl,
-                        by: 50.0,
+                        goalInputBinding,
+                        from: goalBounds.range.lowerBound,
+                        through: goalBounds.range.upperBound,
+                        by: goalBounds.step,
                         sensitivity: .medium,
                         isContinuous: false,
                         isHapticFeedbackEnabled: true
@@ -68,10 +100,10 @@ struct WatchSettingsView: View {
                             dailyGoalMl = preset
                         } label: {
                             HStack {
-                                Text(L10n.string("\(Int(preset)) ml"))
+                                Text(HydrationVolumeFormatter.format(amountMl: preset, preference: volumeUnitPreference))
                                     .font(.system(size: 14, weight: .medium, design: .rounded))
                                 Spacer()
-                                if abs(dailyGoalMl - preset) < 1 {
+                                if abs(dailyGoalMl - preset) < 5 {
                                     Image(systemName: "checkmark")
                                         .foregroundStyle(Color.cyan)
                                 }
@@ -154,11 +186,19 @@ struct WatchSettingsView: View {
             .onChange(of: dailyGoalMl) { _, newGoal in
                 WatchSyncManager.shared.syncGoalUpdate(newGoal)
             }
+            .onChange(of: preferredVolumeUnitRaw) { _, newRaw in
+                if let preference = VolumeUnitPreference(rawValue: newRaw) {
+                    HydroWidgetStore.setPreferredVolumeUnit(preference)
+                    WatchSyncManager.shared.syncPreferredVolumeUnit(newRaw)
+                }
+            }
         }
     }
 
-    private func adjustGoal(by delta: Double) {
-        dailyGoalMl = min(max(dailyGoalMl + delta, HydrationCalculator.minDailyGoalMl), HydrationCalculator.maxDailyGoalMl)
+    private func adjustGoal(byInputSteps steps: Double) {
+        let current = HydrationVolumeFormatter.dailyGoalInputValue(fromMl: dailyGoalMl, preference: volumeUnitPreference)
+        let next = min(max(current + steps * goalBounds.step, goalBounds.range.lowerBound), goalBounds.range.upperBound)
+        dailyGoalMl = HydrationVolumeFormatter.dailyGoalMl(fromInputValue: next, preference: volumeUnitPreference)
     }
 }
 
