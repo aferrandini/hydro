@@ -7,6 +7,10 @@ struct HydrationInsightCard: View {
     let prediction: GoalPrediction
     let lastIntakeDate: Date?
     let now: Date
+    var adaptiveEvaluation: AdaptiveGoalEvaluation? = nil
+    var onApplyAdaptiveGoal: (() -> Void)? = nil
+    var onDismissAdaptiveGoal: (() -> Void)? = nil
+    var onResetAdaptiveGoal: (() -> Void)? = nil
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -87,6 +91,32 @@ struct HydrationInsightCard: View {
     }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            paceSummaryBlock
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(L10n.string("Hydration Pace")): \(pace.status.localizedTitle)")
+                .accessibilityValue(accessibilitySummary)
+
+            if let adaptive = adaptiveEvaluation {
+                if adaptive.hasPendingSuggestion {
+                    adaptiveSuggestionBanner(for: adaptive)
+                } else if adaptive.isAppliedToday && adaptive.appliedAdjustmentMl > 0 {
+                    adaptiveActiveBadge(for: adaptive)
+                }
+            }
+        }
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.secondaryAppBackground)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(statusColor.opacity(0.16), lineWidth: 1)
+        )
+    }
+
+    private var paceSummaryBlock: some View {
         VStack(alignment: .leading, spacing: 12) {
             // Header row: Pace title + Status badge
             HStack(spacing: 8) {
@@ -180,18 +210,95 @@ struct HydrationInsightCard: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.secondaryAppBackground)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(statusColor.opacity(0.16), lineWidth: 1)
-        )
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(L10n.string("Hydration Pace")): \(pace.status.localizedTitle)")
-        .accessibilityValue(accessibilitySummary)
+    }
+
+    @ViewBuilder
+    private func adaptiveSuggestionBanner(for adaptive: AdaptiveGoalEvaluation) -> some View {
+        Divider()
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "flame.fill")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                Text(L10n.string("Suggested Boost: +\(Int(adaptive.suggestedAdjustmentMl)) ml"))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.primary)
+                Spacer()
+                if !adaptiveBreakdown(for: adaptive).isEmpty {
+                    Text(adaptiveBreakdown(for: adaptive))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+
+            HStack(spacing: 8) {
+                Button {
+                    onApplyAdaptiveGoal?()
+                } label: {
+                    Text(L10n.string("Apply Today"))
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Capsule().fill(Color.orange))
+                        .foregroundStyle(.white)
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    onDismissAdaptiveGoal?()
+                } label: {
+                    Text(L10n.string("Dismiss"))
+                        .font(.caption.weight(.medium))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(Capsule().fill(Color.tertiaryAppFill))
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+
+                Spacer()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func adaptiveActiveBadge(for adaptive: AdaptiveGoalEvaluation) -> some View {
+        Divider()
+        HStack(spacing: 8) {
+            Image(systemName: "bolt.circle.fill")
+                .font(.caption)
+                .foregroundStyle(.orange)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(L10n.string("Adaptive Goal Active: +\(Int(adaptive.appliedAdjustmentMl)) ml"))
+                    .font(.caption.weight(.semibold))
+                Text(L10n.string("Base \(Int(adaptive.baseGoalMl)) ml · Resets at 00:00"))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            if onResetAdaptiveGoal != nil {
+                Button {
+                    onResetAdaptiveGoal?()
+                } label: {
+                    Text(L10n.string("Reset"))
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func adaptiveBreakdown(for adaptive: AdaptiveGoalEvaluation) -> String {
+        var parts: [String] = []
+        if adaptive.workoutBonusMl > 0 {
+            parts.append(L10n.string("+\(Int(adaptive.workoutBonusMl)) ml Workout"))
+        }
+        if adaptive.weatherBonusMl > 0 {
+            parts.append(L10n.string("+\(Int(adaptive.weatherBonusMl)) ml Heat"))
+        }
+        return parts.joined(separator: " · ")
     }
 
     private var accessibilitySummary: String {

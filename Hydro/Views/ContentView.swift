@@ -5,6 +5,7 @@ import SwiftData
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var hydrationService: HydrationService
+    @EnvironmentObject private var adaptiveGoalCoordinator: AdaptiveGoalCoordinator
     @AppStorage("dailyGoalMl") private var dailyGoalMl: Double = 2000.0
     @AppStorage("reminderStartHour") private var reminderStartHour: Int = ReminderScheduler.defaultStartHour
     @AppStorage("reminderEndHour") private var reminderEndHour: Int = ReminderScheduler.defaultEndHour
@@ -47,8 +48,12 @@ struct ContentView: View {
         HydrationCalculator.totalIntake(in: filteredTodayLogs)
     }
 
+    private var effectiveGoalMl: Double {
+        adaptiveGoalCoordinator.evaluation.effectiveGoalMl
+    }
+
     private var isGoalMet: Bool {
-        HydrationCalculator.isGoalMet(totalMl: todayTotalMl, goalMl: dailyGoalMl)
+        HydrationCalculator.isGoalMet(totalMl: todayTotalMl, goalMl: effectiveGoalMl)
     }
 
     private var recentSamples: [HydrationLogSample] {
@@ -62,7 +67,7 @@ struct ContentView: View {
     private var paceEvaluation: PaceEvaluation {
         HydrationPaceEngine.evaluate(
             logs: recentSamples,
-            dailyGoalMl: dailyGoalMl,
+            dailyGoalMl: effectiveGoalMl,
             startHour: reminderStartHour,
             endHour: reminderEndHour,
             now: .now
@@ -75,7 +80,7 @@ struct ContentView: View {
 
     private var goalPrediction: GoalPrediction {
         GoalPredictionEngine.predict(
-            remainingMl: HydrationCalculator.remainingMl(totalMl: todayTotalMl, goalMl: dailyGoalMl),
+            remainingMl: HydrationCalculator.remainingMl(totalMl: todayTotalMl, goalMl: effectiveGoalMl),
             todayLogs: todaySamples,
             habitProfile: habitProfile,
             paceEvaluation: paceEvaluation,
@@ -106,7 +111,7 @@ struct ContentView: View {
                     // Progress Ring Display
                     ProgressRingView(
                         currentMl: todayTotalMl,
-                        targetMl: dailyGoalMl,
+                        targetMl: effectiveGoalMl,
                         ringSize: 220,
                         lineWidth: 22
                     )
@@ -133,7 +138,17 @@ struct ContentView: View {
                             pace: paceEvaluation,
                             prediction: goalPrediction,
                             lastIntakeDate: filteredTodayLogs.first?.timestamp,
-                            now: .now
+                            now: .now,
+                            adaptiveEvaluation: adaptiveGoalCoordinator.evaluation,
+                            onApplyAdaptiveGoal: {
+                                adaptiveGoalCoordinator.applySuggestedAdjustmentToday()
+                            },
+                            onDismissAdaptiveGoal: {
+                                adaptiveGoalCoordinator.dismissSuggestedAdjustmentToday()
+                            },
+                            onResetAdaptiveGoal: {
+                                adaptiveGoalCoordinator.resetTodayAdjustment()
+                            }
                         )
                     }
 
@@ -190,17 +205,21 @@ struct ContentView: View {
             .sensoryFeedback(.warning, trigger: undoFeedbackTrigger)
             .onAppear {
                 hydrationService.seedDefaultContainersIfNeeded()
-                hydrationService.refreshWidgetSnapshot(dailyGoalMl: dailyGoalMl, forceReload: false)
+                hydrationService.refreshWidgetSnapshot(dailyGoalMl: effectiveGoalMl, forceReload: false)
             }
             .onChange(of: todayTotalMl) { _, _ in
-                hydrationService.refreshWidgetSnapshot(dailyGoalMl: dailyGoalMl, forceReload: true)
+                hydrationService.refreshWidgetSnapshot(dailyGoalMl: effectiveGoalMl, forceReload: true)
             }
-            .onChange(of: dailyGoalMl) { _, newGoal in
+            .onChange(of: dailyGoalMl) { _, _ in
+                adaptiveGoalCoordinator.recomputeForBaseGoalChange()
+                hydrationService.refreshWidgetSnapshot(dailyGoalMl: effectiveGoalMl, forceReload: true)
+            }
+            .onChange(of: effectiveGoalMl) { _, newGoal in
                 hydrationService.refreshWidgetSnapshot(dailyGoalMl: newGoal, forceReload: true)
             }
             .onChange(of: scenePhase) { _, newPhase in
                 if newPhase == .active {
-                    hydrationService.refreshWidgetSnapshot(dailyGoalMl: dailyGoalMl, forceReload: false)
+                    hydrationService.refreshWidgetSnapshot(dailyGoalMl: effectiveGoalMl, forceReload: false)
                 }
             }
         }
@@ -232,7 +251,7 @@ struct ContentView: View {
         } else if todayTotalMl == 0 {
             return L10n.string("Start your day with a glass of water.")
         } else {
-            let percent = HydrationCalculator.percentage(totalMl: todayTotalMl, goalMl: dailyGoalMl)
+            let percent = HydrationCalculator.percentage(totalMl: todayTotalMl, goalMl: effectiveGoalMl)
             return L10n.string("\(percent)% of your daily goal achieved")
         }
     }
@@ -561,4 +580,5 @@ struct ContentView: View {
     return ContentView()
         .modelContainer(container)
         .environmentObject(service)
+        .environmentObject(AdaptiveGoalCoordinator.shared)
 }

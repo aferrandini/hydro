@@ -1,2 +1,3 @@
-"NSHealthShareUsageDescription" = "Hydro reads dietary water intake from Apple Health on your device to avoid duplicates and reflect water logged in other apps.";
-"NSHealthUpdateUsageDescription" = "Hydro saves your logged water intake to Apple Health on your device so your hydration record stays up to date.";
+"NSHealthShareUsageDescription" = "Hydro lee tu ingesta de agua de Salud de Apple en tu dispositivo para evitar duplicados y reflejar el agua registrada en otras apps.";
+"NSHealthUpdateUsageDescription" = "Hydro guarda tus registros de agua en Salud de Apple en tu dispositivo para mantener tu historial de hidratación al día.";
+"NSLocationWhenInUseUsageDescription" = "Hydro consulta la temperatura y humedad local cuando activas el ajuste por clima para adaptar tu objetivo diario.";

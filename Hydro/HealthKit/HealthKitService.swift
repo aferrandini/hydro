@@ -94,6 +94,9 @@ protocol HealthKitClientProtocol: Sendable {
     ) async throws
     func deleteDietaryWaterSample(syncIdentifier: String) async throws
     func fetchDietaryWaterSamples(from startDate: Date, to endDate: Date) async throws -> [HealthKitSampleRecord]
+    func workoutAuthorizationStatus() async -> HealthKitPermissionStatus
+    func requestWorkoutAuthorization() async throws -> HealthKitPermissionStatus
+    func fetchWorkouts(from startDate: Date, to endDate: Date) async throws -> [WorkoutActivitySample]
 }
 
 /// Persisted sync ledger preventing duplicate HealthKit exports and repeated external imports.
@@ -135,13 +138,26 @@ struct NoopHealthKitClient: HealthKitClientProtocol {
     func fetchDietaryWaterSamples(from startDate: Date, to endDate: Date) async throws -> [HealthKitSampleRecord] {
         []
     }
+
+    func workoutAuthorizationStatus() async -> HealthKitPermissionStatus {
+        .unavailable
+    }
+
+    func requestWorkoutAuthorization() async throws -> HealthKitPermissionStatus {
+        .unavailable
+    }
+
+    func fetchWorkouts(from startDate: Date, to endDate: Date) async throws -> [WorkoutActivitySample] {
+        []
+    }
 }
 
 #if canImport(HealthKit) && !HYDRO_WIDGET_EXTENSION && !os(watchOS)
-/// Production `HealthKitClientProtocol` backed by `HKHealthStore` for `HKQuantityType(.dietaryWater)`.
+/// Production `HealthKitClientProtocol` backed by `HKHealthStore` for `HKQuantityType(.dietaryWater)` and `HKWorkoutType`.
 final class SystemHealthKitClient: HealthKitClientProtocol, @unchecked Sendable {
     private let healthStore = HKHealthStore()
     private let waterType = HKQuantityType(.dietaryWater)
+    private let workoutType = HKWorkoutType.workoutType()
 
     var isHealthDataAvailable: Bool {
         HKHealthStore.isHealthDataAvailable()
@@ -246,6 +262,46 @@ final class SystemHealthKitClient: HealthKitClientProtocol, @unchecked Sendable 
             )
         }
     }
+
+    func workoutAuthorizationStatus() async -> HealthKitPermissionStatus {
+        guard isHealthDataAvailable else { return .unavailable }
+        let requestStatus = (try? await healthStore.statusForAuthorizationRequest(
+            toShare: [],
+            read: [workoutType]
+        )) ?? .shouldRequest
+        return requestStatus == .unnecessary ? .authorized : .notDetermined
+    }
+
+    func requestWorkoutAuthorization() async throws -> HealthKitPermissionStatus {
+        guard isHealthDataAvailable else { return .unavailable }
+        try await healthStore.requestAuthorization(toShare: [], read: [workoutType])
+        return await workoutAuthorizationStatus()
+    }
+
+    func fetchWorkouts(from startDate: Date, to endDate: Date) async throws -> [WorkoutActivitySample] {
+        guard isHealthDataAvailable else { return [] }
+        let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: .strictStartDate)
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.workout(predicate)],
+            sortDescriptors: [SortDescriptor(\.startDate, order: .reverse)]
+        )
+        let workouts = try await descriptor.result(for: healthStore)
+        let energyUnit = HKUnit.kilocalorie()
+        let activeEnergyType = HKQuantityType(.activeEnergyBurned)
+
+        return workouts.map { workout in
+            let energyKcal = workout.statistics(for: activeEnergyType)?
+                .sumQuantity()?
+                .doubleValue(for: energyUnit)
+            return WorkoutActivitySample(
+                id: workout.uuid,
+                startDate: workout.startDate,
+                endDate: workout.endDate,
+                durationMinutes: max(0.0, workout.duration / 60.0),
+                activeEnergyKcal: energyKcal
+            )
+        }
+    }
 }
 #endif
 
@@ -268,6 +324,7 @@ final class HealthKitService: ObservableObject {
         }
     }
     @Published private(set) var authorizationSummary: HealthKitAuthorizationSummary
+    @Published private(set) var workoutAuthorizationStatus: HealthKitPermissionStatus = .notDetermined
     @Published private(set) var lastSyncDate: Date?
     @Published private(set) var externalTodayIntakeMl: Double = 0
     @Published private(set) var externalSampleCount: Int = 0
@@ -369,6 +426,28 @@ final class HealthKitService: ObservableObject {
     /// Refreshes current read/write HealthKit authorization state without prompting the user.
     func refreshAuthorizationStatus() async {
         authorizationSummary = await client.currentAuthorizationSummary()
+        workoutAuthorizationStatus = await client.workoutAuthorizationStatus()
+    }
+
+    /// Requests read-only workout authorization (`HKWorkoutType`) solely on explicit user opt-in.
+    @discardableResult
+    func requestWorkoutAuthorization() async -> HealthKitPermissionStatus {
+        guard client.isHealthDataAvailable else {
+            workoutAuthorizationStatus = .unavailable
+            return .unavailable
+        }
+        do {
+            workoutAuthorizationStatus = try await client.requestWorkoutAuthorization()
+        } catch {
+            lastErrorMessage = error.localizedDescription
+            workoutAuthorizationStatus = await client.workoutAuthorizationStatus()
+        }
+        return workoutAuthorizationStatus
+    }
+
+    /// Fetches workouts in the requested window without prompting the user.
+    func fetchWorkouts(from startDate: Date, to endDate: Date) async throws -> [WorkoutActivitySample] {
+        try await client.fetchWorkouts(from: startDate, to: endDate)
     }
 
     /// Opt-in entry point: requests HealthKit authorization only on explicit user action, then syncs if granted.

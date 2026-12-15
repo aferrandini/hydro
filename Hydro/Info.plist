@@ -41,6 +41,8 @@
 	<string>Hydro reads dietary water intake from Apple Health on your device to avoid duplicates and reflect water logged in other apps.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Hydro saves your logged water intake to Apple Health on your device so your hydration record stays up to date.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Hydro checks your local temperature and humidity when you enable Weather Adjustment to tailor your daily hydration target.</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
 		<string>arm64</string>

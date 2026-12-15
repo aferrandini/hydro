@@ -27,6 +27,7 @@
   - Interactive **Monthly Calendar** (`HistoryCalendarCard`) with non-color status badges and tap-to-inspect day totals, plus **24-Hour Distribution** (`HourlyDistributionCard`) highlighting learned peak hydration hours.
   - Active-day compliance rate, current/best streaks, 7-day / 30-day / 12-month period comparisons.
   - On-device **Local Intelligence Engine** (`HydrationInsightCard` powered by `HydrationPaceEngine`, `HabitLearningEngine`, and `GoalPredictionEngine`): shows real-time hydration pace (`Ahead`, `On Track`, `Slightly Behind`, `Behind`), expected intake vs. delta, time since last intake, and calm goal completion estimates only when statistical confidence is sufficient.
+  - **Opt-In Adaptive Daily Goal (`AdaptiveGoalEngine`, `AdaptiveGoalCoordinator`, `AdaptiveGoalSettingsView`)**: optionally suggests or auto-applies `50 ml`-rounded daily goal supplements from HealthKit `HKWorkout` duration/active energy (~`400 ml/h`, up to `1.25x`) and `WeatherKit` ambient heat/humidity (`+200` to `+600 ml`, plus `+100 ml` high-humidity bonus), strictly capped at `+1,000 ml/day` (`5,000 ml` max total), zero prompts on launch, and automatically resetting to the base `dailyGoalMl` at midnight `00:00`.
 
 - ⚙️ **Customizable Settings, Containers & Smart Adaptive Reminders**
   - Stepper and slider to personalize daily hydration targets (500 ml – 5,000 ml).
@@ -62,10 +63,10 @@ Hydro is built using the native SwiftUI + SwiftData Model-View (MV) pattern. Com
 ```
 Hydro/
 ├── HydroApp.swift                 # iOS entry point with HydroModelContainerFactory & HydrationService
-├── Hydro.entitlements             # App Group entitlement for widget data sharing
+├── Hydro.entitlements             # App Group, HealthKit & WeatherKit entitlements
 ├── Localization.swift             # HydroBundle & L10n localization lookup helper
 ├── ReminderScheduler.swift        # Configurable hourly local notifications (08:00–22:00 default)
-├── Localizable.xcstrings          # String Catalog (405 entries: en source + es translations)
+├── Localizable.xcstrings          # String Catalog (442 entries: en source + es translations)
 ├── en.lproj/
 │   ├── AppShortcuts.strings       # English Siri App Shortcut phrases
 │   └── InfoPlist.strings          # English HealthKit usage descriptions
@@ -87,7 +88,10 @@ Hydro/
 │   ├── HydrationPaceEngine.swift  # Expected active-window pace (daytime & overnight shifts)
 │   ├── HabitLearningEngine.swift  # Statistical habit profile, DaySlots, EMA & confidence score
 │   ├── GoalPredictionEngine.swift # Calm goal completion forecast with strict insufficiency guards
-│   └── StatisticsEngine.swift     # Active-day compliance, streaks, 7d/30d deltas & day statuses
+│   ├── StatisticsEngine.swift     # Active-day compliance, streaks, 7d/30d deltas & day statuses
+│   ├── AdaptiveGoalEngine.swift   # Pure Workout (HKWorkout) & Weather heat/humidity supplement engine
+│   ├── WeatherContextService.swift# Opt-in WeatherKit + CoreLocation client abstraction
+│   └── AdaptiveGoalCoordinator.swift # Weather cache, midnight reset & shared effectiveDailyGoalMl sync
 ├── Reminders/
 │   ├── ReminderConfiguration.swift# ReminderMode (.smart/.manual), config & dispatch store
 │   ├── ReminderEngine.swift       # Pure deterministic adaptive notification planner
@@ -107,6 +111,7 @@ Hydro/
 │   ├── HistoryView.swift          # 7-day Swift Charts bar graph & editable past logs
 │   ├── SettingsView.swift         # 8-section HIG Settings (Goal, Schedules, Watch/Health/Siri)
 │   ├── HealthKitSettingsView.swift# Opt-in Apple Health permissions, external stats & privacy
+│   ├── AdaptiveGoalSettingsView.swift # Opt-in Workout & Weather adaptive target configuration
 │   ├── ReminderSettingsView.swift # Smart/manual mode, weekdays, limits & snooze/pause controls
 │   └── ContainersManagementView.swift # Create, edit, toggle, reorder & delete custom containers
 ├── Components/
@@ -136,7 +141,7 @@ HydroWidget/                       # Interactive WidgetKit extension (Home & Loc
 ├── HydroWidget.swift              # Shared-store TimelineProvider & WidgetBundle entry point
 ├── HydroWidgetView.swift          # Small, Medium, Large (interactive) & Lock Screen layouts
 └── WaterGlassView.swift           # Vector filling water glass graphic
-HydroTests/                        # Unit test suite (102 tests across 18 suites)
+HydroTests/                        # Unit test suite (109 tests across 19 suites)
 Hydro.xcodeproj/                   # Xcode project (Hydro, HydroWatch, HydroWidget, HydroWatchWidget, HydroTests)
 Package.swift                      # Swift Package manifest (defaultLocalization: "en")
 docs/
@@ -230,10 +235,11 @@ xcodebuild \
 
 ## 🧪 Testing
 
-Hydro includes a comprehensive test suite in `HydroTests/` (102 tests across 18 suites) verifying:
+Hydro includes a comprehensive test suite in `HydroTests/` (109 tests across 19 suites) verifying:
 - `WaterLog` model creation, formatting, and localized container names
 - `HydrationService` validation (`> 0`, `<= 5000 ml`, finite, duplicate UUID prevention), editing, safe single-entry undo, and `CustomContainer` CRUD/seeding/reordering (`HydrationServiceTests`)
 - Non-destructive SQLite migration from `HydroSchemaV1` to `HydroSchemaV2`, automatic startup incorporation of legacy App Group & sandbox `default.store` databases into an existing `Hydro.store` (including temp-copy `PRAGMA wal_checkpoint(TRUNCATE);` WAL replay, `SQLite3` fallback, and `.v1backup` recovery), and per-key `UserDefaults` migration (`HydroMigrationTests`, `WidgetAndIntentsTests`)
+- Opt-in adaptive daily goal adjustments from `HKWorkout` & `WeatherKit` heat/humidity (`AdaptiveGoalEngineTests`: 50 ml rounding, `+1,000 ml` / `5,000 ml` caps, midnight & DST reset, Apply/Dismiss/Auto-Apply, zero-prompt & offline fallbacks, Spanish localization)
 - Authoritative `iPhone → Apple Watch` `CustomContainer` catalog sync (`WatchCustomContainerDTO`, `PendingSyncOperation.containerCatalog`, `WatchSyncMerger.mergeContainers` `presetKey` deduplication & stale-timestamp guards, and end-to-end `HydrationService` → `WatchSyncManager` sync in `ContainerSyncTests`)
 - Watch complications & interactive Smart Stack `+250 ml` execution (`WatchWidgetExecutor`), `WatchSyncPendingStore` queuing without duplicates, midnight reset, Watch App Group store migration, and Spanish Watch complication strings (`WatchWidgetAndComplicationsTests`)
 - Motion-reactive `WaterMotionPhysics` gravity tilt, sloshing wave excitation/decay, and micro-tremor filtering (`WaterMotionPhysicsTests`)
@@ -246,7 +252,7 @@ Hydro includes a comprehensive test suite in `HydroTests/` (102 tests across 18 
 - SwiftData insertion and deletion operations
 - Two-way Watch sync payload encoding/decoding, UUID deduplication, timestamped deletion tombstones, edit merging, and goal resolution (`WatchSyncPayloadTests`)
 - Widget snapshot formatting (`HydroWidgetDataTests`)
-- Spanish (`es`) String Catalog completeness (405 entries), plurals, and `.lproj` bundle lookup (`LocalizationTests`)
+- Spanish (`es`) String Catalog completeness (442 entries), plurals, and `.lproj` bundle lookup (`LocalizationTests`)
 
 To run the unit tests via Swift Package Manager or `xcodebuild`:
 

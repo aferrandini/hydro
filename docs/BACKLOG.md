@@ -1,7 +1,7 @@
 # Backlog Priorizado Post-2.0 — Hydro
 
-**Fecha:** 2026-12-12  
-**Línea base:** Hydro `1.4.0` (Build 5) — Fases 0–7 + P1 + P2 (`102/102` tests en `18` suites; targets `Hydro`, `HydroWatch`, `HydroWidget`, `HydroWatchWidget`, `HydroTests`)  
+**Fecha:** 2026-12-15  
+**Línea base:** Hydro `1.5.0` (Build 6) — Fases 0–7 + P1–P3 (`109/109` tests en `19` suites; targets `Hydro`, `HydroWatch`, `HydroWidget`, `HydroWatchWidget`, `HydroTests`)  
 **Documento relacionado:** [PROJECT_STATUS.md](../PROJECT_STATUS.md) · [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ---
@@ -12,7 +12,7 @@
 | :---: | :--- | :--- | :--- |
 | **P1** | Complicaciones y Smart Stack en Apple Watch *(🟢 Completado)* | `HydroWatchWidget`, `HydroWatch`, `HydroWidgetData.swift`, `HydroWatchIntents.swift`, `Hydro.xcodeproj` | watchOS 10+, `WidgetKit`, `AppIntents`, App Group `group.com.ferrandini.hydro.app` |
 | **P2** | Sincronización de recipientes personalizados iPhone ↔ Apple Watch *(🟢 Completado)* | `CustomContainer.swift`, `WatchSyncPayload.swift`, `WatchSyncManager.swift`, `HydrationService.swift`, `WatchContentView.swift`, `WatchSettingsView.swift` | Extensión retrocompatible `WatchCustomContainerDTO` + `PendingSyncOperation.containerCatalog` sobre `WCSession` (`HydroSchemaV2` sin cambios) |
-| **P3** | Meta diaria adaptativa por entrenamiento y clima | `HealthKitService.swift`, nuevo `AdaptiveGoalEngine`, `HydrationPaceEngine.swift`, `SettingsView.swift`, `HydrationInsightCard.swift` | HealthKit (`HKWorkout`), `WeatherKit` (+ `CoreLocation` opcional), entitlements Apple Developer |
+| **P3** | Meta diaria adaptativa por entrenamiento y clima *(🟢 Completado)* | `AdaptiveGoalEngine.swift`, `WeatherContextService.swift`, `AdaptiveGoalCoordinator.swift`, `HealthKitService.swift`, `AdaptiveGoalSettingsView.swift`, `HydrationInsightCard.swift` | HealthKit (`HKWorkout`), `WeatherKit` + `CoreLocation` (`kCLLocationAccuracyKilometer`, opt-in estricto), entitlements `com.apple.developer.weatherkit` |
 | **P4** | Exportación de datos (CSV / JSON) y copia/sincronización en iCloud (CloudKit) | `HydroSchema.swift`, `HydrationService.swift`, nuevo `DataExportService`, `SettingsView.swift` (`Data Management`), `Hydro.entitlements` | `CloudKit` (comprobación estricta de restricciones SwiftData), SwiftUI `fileExporter` / `ShareLink` |
 | **P5** | Soporte dual de unidades (`ml` / `L` / `fl oz`) y modo StandBy | `HydroWidgetData.swift`, `WaterLog.swift`, `HydrationCalculator.swift`, `HydroWidgetView.swift`, vistas iOS/Watch | `HydroWidgetStore.sharedDefaults()` (`group.com.ferrandini.hydro.app`), iOS 17+ `WidgetKit` |
 
@@ -96,11 +96,11 @@ Calcular recomendaciones dinámicas y **opt-in** de ajuste sobre la meta diaria 
 - **Límites fisiológicos y fallback offline:** Acotar el ajuste combinado (ej. tope máximo diario razonable y validación contra `HydrationCalculator.maxDailyGoalMl`) y degradar silenciosamente a la meta base sin errores visibles si no hay red, si el permiso fue denegado o en simulador/macOS donde `WeatherKit` no esté disponible.
 - **Determinismo en pruebas y concurrencia Swift 6:** Toda la fórmula de cálculo debe residir en un motor puro `Sendable` sin depender de UI ni SDKs reales, testeable con clientes mock (`MockHealthKitClient`, `MockWeatherClient`).
 
-### Criterios de aceptación
-- [ ] Activación independiente (ambas apagadas por defecto) para *Ajuste por Entrenamiento* y *Ajuste por Clima* en `SettingsView`, con estado claro de permisos (`Authorized` / `Denied` / `Not Requested` / `Unavailable`).
-- [ ] Desglose explícito en UI (`HydrationInsightCard` / `SettingsView`) entre meta base y ajuste adicional del día, con degradación limpia cuando no hay entrenamientos, sin conexión o sin permiso.
-- [ ] Cero prompts de HealthKit o Ubicación al iniciar la app si el usuario no ha activado las opciones.
-- [ ] Cobertura completa en `HydroTests` sobre cálculo por duración/intensidad de entrenamiento, umbrales térmicos, límites máximos, reseteo al cambiar de día (incluyendo DST) y comportamiento offline/denegado, más textos `en`/`es` en `Localizable.xcstrings`.
+### Criterios de aceptación *(Completados en código y tests automatizados; pendiente validación en hardware real para `HKWorkout` / `WeatherKit`)*
+- [x] Activación independiente (ambas apagadas por defecto) para *Workouts (`HealthKit`)* y *Weather (`WeatherKit`)* en `AdaptiveGoalSettingsView` (bajo `Intelligence` en `SettingsView`), con estado claro de permisos (`Authorized` / `Denied` / `Not Requested` / `Unavailable`) y botón de autorización explícita.
+- [x] Desglose explícito en `HydrationInsightCard` y `AdaptiveGoalSettingsView` entre `baseGoalMl`, suplemento (`workoutBonusMl` / `weatherBonusMl`) y `effectiveGoalMl`, con botones *Apply Today* / *Dismiss* o *Auto-Apply*, propagado vía `HydroWidgetStore.effectiveDailyGoalMl(...)` hacia `ContentView`, `HydroWidget`, Siri `AppIntents` y `ReminderNotificationManager`, con degradación limpia sin conexión o permiso denegado.
+- [x] Cero prompts de HealthKit o Ubicación al iniciar la app si el usuario no ha activado o autorizado explícitamente las señales.
+- [x] `HydroTests/AdaptiveGoalEngineTests.swift` cubre cálculo por duración/energía (~400 ml/h hasta 1.25x, redondeo a 50 ml), tramos térmicos + bono de humedad (+100 ml), tope `+1,000 ml` diario y `5,000 ml` global, reseteo a medianoche/DST, `Apply`/`Dismiss`/`Auto-Apply`, cero prompts/fallback offline con `MockHealthKitClient` + `MockWeatherClient`, y localización `en`/`es` (`442` claves; `109/109` tests en `19` suites).
 
 ---
 
@@ -170,4 +170,4 @@ Adaptar la presentación y entrada de datos a preferencias métricas e imperiale
 - **Sin regresiones en migración ni datos existentes:** Toda evolución de esquema (`HydroSchemaV3` o superior) debe integrarse en `HydroMigrationPlan` manteniendo la incorporación no destructiva de `HydroModelContainerFactory` y las pruebas de `HydroMigrationTests`.
 - **Concurrencia estricta Swift 6:** Compilación limpia bajo `swift build -Xswiftc -strict-concurrency=complete` sin introducir warnings de aislamiento o data races.
 - **Localización bilingüe completa:** Todas las nuevas cadenas visibles y frases de Siri/widgets deben añadirse en inglés y español en `Hydro/Localizable.xcstrings` (y `.strings` cuando aplique) y validarse con `xcrun xcstringstool compile --dry-run`.
-- **Cobertura automatizada:** Cada iniciativa debe incorporar tests deterministas en `HydroTests/` ejecutables vía `swift test` (manteniendo el 100% de suite verde sobre la línea base actual `102/102`).
+- **Cobertura automatizada:** Cada iniciativa debe incorporar tests deterministas en `HydroTests/` ejecutables vía `swift test` (manteniendo el 100% de suite verde sobre la línea base actual `109/109`).

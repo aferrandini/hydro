@@ -31,6 +31,7 @@ struct HydroApp: App {
         ReminderNotificationManager.shared.configure(modelContainer: container, hydrationService: service)
         ReminderNotificationManager.shared.registerCategoriesAndDelegate()
         HealthKitService.shared.configure(modelContainer: container, hydrationService: service)
+        AdaptiveGoalCoordinator.shared.configure(hydrationService: service)
         #if canImport(AppIntents)
         HydroShortcutsProvider.updateAppShortcutParameters()
         #endif
@@ -42,6 +43,7 @@ struct HydroApp: App {
                 MainTabView()
                     .environmentObject(hydrationService)
                     .environmentObject(reminderManager)
+                    .environmentObject(AdaptiveGoalCoordinator.shared)
                     .defaultAppStorage(HydroWidgetStore.sharedDefaults())
 
                 if showingSplashScreen {
@@ -106,6 +108,7 @@ struct MainTabView: View {
             if HealthKitService.shared.isHealthKitEnabled {
                 await HealthKitService.shared.syncNow()
             }
+            await AdaptiveGoalCoordinator.shared.refreshIfEnabled()
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
@@ -116,6 +119,7 @@ struct MainTabView: View {
                     if HealthKitService.shared.isHealthKitEnabled {
                         await HealthKitService.shared.syncNow()
                     }
+                    await AdaptiveGoalCoordinator.shared.refreshIfEnabled()
                 }
             } else if newPhase == .background {
                 #if !SWIFT_PACKAGE && os(iOS) && canImport(BackgroundTasks)
@@ -134,4 +138,5 @@ struct MainTabView: View {
         .modelContainer(container)
         .environmentObject(service)
         .environmentObject(ReminderNotificationManager.shared)
+        .environmentObject(AdaptiveGoalCoordinator.shared)
 }

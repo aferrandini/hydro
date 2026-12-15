@@ -51,13 +51,13 @@
     },
     "%@ · +%lld ml": {
       "localizations": {
-        "es": {
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ · +%lld ml"
           }
         },
-        "en": {
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ · +%lld ml"
@@ -67,13 +67,13 @@
     },
     "%@, %@, %@": {
       "localizations": {
-        "es": {
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%@, %@, %@"
           }
         },
-        "en": {
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "%@, %@, %@"
@@ -83,13 +83,13 @@
     },
     "%@. %@": {
       "localizations": {
-        "es": {
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%@. %@"
           }
         },
-        "en": {
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "%@. %@"
@@ -99,13 +99,13 @@
     },
     "%@: %@": {
       "localizations": {
-        "es": {
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%@: %@"
           }
         },
-        "en": {
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "%@: %@"
@@ -519,13 +519,13 @@
     },
     "%lld%% · %lld ml": {
       "localizations": {
-        "es": {
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld%% · %lld ml"
           }
         },
-        "en": {
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld%% · %lld ml"
@@ -535,13 +535,13 @@
     },
     "%lld%% · %lld/%lld ml": {
       "localizations": {
-        "es": {
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld%% · %lld/%lld ml"
           }
         },
-        "en": {
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld%% · %lld/%lld ml"
@@ -692,6 +692,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "+%lld ml"
+          }
+        }
+      }
+    },
+    "+%lld ml Heat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld ml Heat"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld ml Calor"
+          }
+        }
+      }
+    },
+    "+%lld ml Workout": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld ml Workout"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld ml Entreno"
           }
         }
       }
@@ -1160,6 +1192,38 @@
         }
       }
     },
+    "Adaptive Daily Goal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adaptive Daily Goal"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objetivo diario adaptativo"
+          }
+        }
+      }
+    },
+    "Adaptive Goal Active: +%lld ml": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adaptive Goal Active: +%lld ml"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objetivo adaptativo activo: +%lld ml"
+          }
+        }
+      }
+    },
     "Add %lld milliliters, %@": {
       "localizations": {
         "en": {
@@ -1208,6 +1272,22 @@
         }
       }
     },
+    "Adds +200 ml (25–29 °C), +400 ml (30–34 °C), or +600 ml (35+ °C), plus +100 ml when humidity reaches 70% at 26+ °C.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adds +200 ml (25–29 °C), +400 ml (30–34 °C), or +600 ml (35+ °C), plus +100 ml when humidity reaches 70% at 26+ °C."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade +200 ml (25–29 °C), +400 ml (30–34 °C) o +600 ml (35+ °C), más +100 ml si la humedad alcanza el 70% a 26+ °C."
+          }
+        }
+      }
+    },
     "Adds a 250 ml glass of water from your Apple Watch Smart Stack.": {
       "extractionState": "manual",
       "localizations": {
@@ -1238,6 +1318,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Añade un registro rápido de hidratación desde el widget de pantalla de inicio."
+          }
+        }
+      }
+    },
+    "Adds roughly 400 ml per workout hour (scaled for intense effort), rounded to 50 ml. Only read when enabled.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adds roughly 400 ml per workout hour (scaled for intense effort), rounded to 50 ml. Only read when enabled."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade unos 400 ml por hora de entrenamiento (escalado según esfuerzo intenso), redondeado a 50 ml. Solo se lee si está activado."
           }
         }
       }
@@ -1338,6 +1434,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Permitido"
+          }
+        }
+      }
+    },
+    "Ambient Temperature": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambient Temperature"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperatura ambiente"
           }
         }
       }
@@ -1540,6 +1652,38 @@
         }
       }
     },
+    "Apply Today": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply Today"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar hoy"
+          }
+        }
+      }
+    },
+    "Apply Today (+%lld ml)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply Today (+%lld ml)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar hoy (+%lld ml)"
+          }
+        }
+      }
+    },
     "Are you sure you want to delete all %lld recorded hydration logs? This action is permanent and cannot be undone.": {
       "localizations": {
         "en": {
@@ -1573,6 +1717,38 @@
         }
       }
     },
+    "Authorize Weather & Location": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authorize Weather & Location"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorizar clima y ubicación"
+          }
+        }
+      }
+    },
+    "Authorize Workouts": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authorize Workouts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorizar entrenamientos"
+          }
+        }
+      }
+    },
     "Authorized": {
       "extractionState": "manual",
       "localizations": {
@@ -1586,6 +1762,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Autorizado"
+          }
+        }
+      }
+    },
+    "Auto-Apply Daily Supplement": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-Apply Daily Supplement"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar suplemento automáticamente"
+          }
+        }
+      }
+    },
+    "Automation & Limits": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automation & Limits"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatización y límites"
+          }
+        }
+      }
+    },
+    "Base %lld ml · Resets at 00:00": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base %lld ml · Resets at 00:00"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base %lld ml · Se reinicia a las 00:00"
+          }
+        }
+      }
+    },
+    "Base Daily Goal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base Daily Goal"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objetivo diario base"
           }
         }
       }
@@ -1797,6 +2037,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Color"
+          }
+        }
+      }
+    },
+    "Combined boosts are capped at +1,000 ml per day and 5,000 ml total, and reset automatically every midnight.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combined boosts are capped at +1,000 ml per day and 5,000 ml total, and reset automatically every midnight."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los ajustes combinados tienen un límite de +1.000 ml al día y 5.000 ml en total, y se reinician automáticamente a medianoche."
           }
         }
       }
@@ -2210,6 +2466,22 @@
         }
       }
     },
+    "Daily Supplement Cap": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily Supplement Cap"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Límite diario de ajuste"
+          }
+        }
+      }
+    },
     "Daily goal reached. Keep sipping comfortably whenever you feel thirsty.": {
       "localizations": {
         "en": {
@@ -2604,6 +2876,22 @@
         }
       }
     },
+    "Dismiss for Today": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dismiss for Today"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar por hoy"
+          }
+        }
+      }
+    },
     "Double tap to edit entry": {
       "extractionState": "manual",
       "localizations": {
@@ -2670,6 +2958,22 @@
         }
       }
     },
+    "Effective Today": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effective Today"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Efectivo hoy"
+          }
+        }
+      }
+    },
     "Enable Notifications in iOS Settings": {
       "localizations": {
         "en": {
@@ -2698,6 +3002,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Activa recordatorios suaves para acompañar tu ritmo de hidratación sin interrupciones innecesarias."
+          }
+        }
+      }
+    },
+    "Enabled": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enabled"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activado"
           }
         }
       }
@@ -3061,6 +3381,22 @@
         }
       }
     },
+    "Heat & Humidity (WeatherKit)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heat & Humidity (WeatherKit)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calor y humedad (WeatherKit)"
+          }
+        }
+      }
+    },
     "High confidence": {
       "localizations": {
         "en": {
@@ -3241,6 +3577,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "¿Cuántos mililitros de agua bebiste?"
+          }
+        }
+      }
+    },
+    "Humidity": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Humidity"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Humedad"
           }
         }
       }
@@ -3950,6 +4302,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Máximo diario: %lld"
+          }
+        }
+      }
+    },
+    "Maximum Total Target": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximum Total Target"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objetivo máximo total"
           }
         }
       }
@@ -5106,6 +5474,38 @@
         }
       }
     },
+    "Reset": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer"
+          }
+        }
+      }
+    },
+    "Reset Today's Boost": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Today's Boost"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer ajuste de hoy"
+          }
+        }
+      }
+    },
     "Resume Reminders": {
       "localizations": {
         "en": {
@@ -5613,6 +6013,38 @@
         }
       }
     },
+    "Suggested Boost": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggested Boost"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajuste sugerido"
+          }
+        }
+      }
+    },
+    "Suggested Boost: +%lld ml": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggested Boost: +%lld ml"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajuste sugerido: +%lld ml"
+          }
+        }
+      }
+    },
     "Supported": {
       "extractionState": "manual",
       "localizations": {
@@ -5869,6 +6301,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Registros de hoy"
+          }
+        }
+      }
+    },
+    "Today's Summary": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's Summary"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen de hoy"
           }
         }
       }
@@ -6153,6 +6601,54 @@
         }
       }
     },
+    "Weather & Location": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather & Location"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clima y ubicación"
+          }
+        }
+      }
+    },
+    "Weather Adjustment": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather Adjustment"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajuste por clima"
+          }
+        }
+      }
+    },
+    "Weather Supplement": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather Supplement"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suplemento por clima"
+          }
+        }
+      }
+    },
     "What Hydro Has Learned": {
       "extractionState": "manual",
       "localizations": {
@@ -6232,6 +6728,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Widget"
+          }
+        }
+      }
+    },
+    "Workout Adjustment": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout Adjustment"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajuste por entrenamiento"
+          }
+        }
+      }
+    },
+    "Workout Permission": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout Permission"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permiso de entrenamientos"
+          }
+        }
+      }
+    },
+    "Workout Supplement": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout Supplement"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suplemento por entrenamiento"
+          }
+        }
+      }
+    },
+    "Workouts (Apple Health)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts (Apple Health)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrenamientos (Salud de Apple)"
+          }
+        }
+      }
+    },
+    "Workouts Today": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts Today"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrenamientos hoy"
           }
         }
       }
@@ -6531,6 +7107,22 @@
         }
       }
     },
+    "Your base daily goal never changes automatically. Any applied boost resets cleanly at 00:00.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your base daily goal never changes automatically. Any applied boost resets cleanly at 00:00."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu objetivo diario base nunca cambia automáticamente. Cualquier ajuste aplicado se reinicia a las 00:00."
+          }
+        }
+      }
+    },
     "days": {
       "extractionState": "stale",
       "localizations": {
@@ -6712,13 +7304,13 @@
     },
     "· %lld ml (%@)": {
       "localizations": {
-        "es": {
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "· %lld ml (%@)"
           }
         },
-        "en": {
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "· %lld ml (%@)"

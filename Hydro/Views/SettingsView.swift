@@ -10,6 +10,7 @@ import UIKit
 struct SettingsView: View {
     @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var hydrationService: HydrationService
+    @EnvironmentObject private var adaptiveGoalCoordinator: AdaptiveGoalCoordinator
     @ObservedObject private var reminderManager = ReminderNotificationManager.shared
     @ObservedObject private var watchSyncManager = WatchSyncManager.shared
     @ObservedObject private var healthKitService = HealthKitService.shared
@@ -92,9 +93,11 @@ struct SettingsView: View {
             .task {
                 await reminderManager.evaluateAndSchedule()
                 await healthKitService.refreshAuthorizationStatus()
+                await adaptiveGoalCoordinator.refreshPermissionsOnly()
             }
             .onChange(of: dailyGoalMl) { _, newGoal in
-                hydrationService.refreshWidgetSnapshot(dailyGoalMl: newGoal)
+                adaptiveGoalCoordinator.recomputeForBaseGoalChange()
+                hydrationService.refreshWidgetSnapshot(dailyGoalMl: adaptiveGoalCoordinator.evaluation.effectiveGoalMl)
                 watchSyncManager.syncGoalUpdate(newGoal)
                 Task {
                     await reminderManager.evaluateAndSchedule()
@@ -111,6 +114,7 @@ struct SettingsView: View {
                     Task {
                         await reminderManager.evaluateAndSchedule()
                         await healthKitService.refreshAuthorizationStatus()
+                        await adaptiveGoalCoordinator.refreshPermissionsOnly()
                     }
                 }
             }
@@ -386,6 +390,24 @@ struct SettingsView: View {
                 }
             }
 
+            NavigationLink {
+                AdaptiveGoalSettingsView()
+            } label: {
+                HStack {
+                    Label {
+                        Text(L10n.string("Adaptive Daily Goal"))
+                    } icon: {
+                        Image(systemName: "flame.fill")
+                            .foregroundStyle(.orange)
+                    }
+                    Spacer()
+                    Text(adaptiveGoalStatusLabel)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.trailing)
+                }
+            }
+
             HStack {
                 Text(L10n.string("Habit Learning"))
                 Spacer()
@@ -649,6 +671,17 @@ struct SettingsView: View {
         }
     }
 
+    private var adaptiveGoalStatusLabel: String {
+        let eval = adaptiveGoalCoordinator.evaluation
+        if eval.isAppliedToday && eval.appliedAdjustmentMl > 0 {
+            return "+\(Int(eval.appliedAdjustmentMl)) ml"
+        }
+        if adaptiveGoalCoordinator.config.hasAnySignalEnabled {
+            return L10n.string("Enabled")
+        }
+        return L10n.string("Off")
+    }
+
     private var watchStatusTitle: String {
         if watchSyncManager.isReachable {
             return L10n.string("Connected")
@@ -741,4 +774,5 @@ struct SettingsView: View {
     return SettingsView()
         .modelContainer(container)
         .environmentObject(service)
+        .environmentObject(AdaptiveGoalCoordinator.shared)
 }

@@ -13,15 +13,26 @@ final class MockHealthKitClient: HealthKitClientProtocol, @unchecked Sendable {
     var deletedSyncIdentifiers: [String] = []
     var requestAuthorizationCallCount = 0
     var shouldThrowOnRequest = false
+    var workoutAuthStatus: HealthKitPermissionStatus = .notDetermined
+    var requestedWorkoutAuthStatus: HealthKitPermissionStatus?
+    var workouts: [WorkoutActivitySample] = []
+    var requestWorkoutAuthCallCount = 0
+    var fetchWorkoutsCallCount = 0
+    var shouldThrowOnWorkoutRequest = false
+    var shouldThrowOnWorkoutFetch = false
 
     init(
         isAvailable: Bool = true,
         summary: HealthKitAuthorizationSummary = .notDetermined,
-        requestedSummary: HealthKitAuthorizationSummary? = nil
+        requestedSummary: HealthKitAuthorizationSummary? = nil,
+        workoutAuthStatus: HealthKitPermissionStatus = .notDetermined,
+        requestedWorkoutAuthStatus: HealthKitPermissionStatus? = nil
     ) {
         self.isHealthDataAvailable = isAvailable
         self.summary = summary
         self.requestedSummary = requestedSummary
+        self.workoutAuthStatus = workoutAuthStatus
+        self.requestedWorkoutAuthStatus = requestedWorkoutAuthStatus
     }
 
     func currentAuthorizationSummary() async -> HealthKitAuthorizationSummary {
@@ -69,6 +80,30 @@ final class MockHealthKitClient: HealthKitClientProtocol, @unchecked Sendable {
 
     func fetchDietaryWaterSamples(from startDate: Date, to endDate: Date) async throws -> [HealthKitSampleRecord] {
         samples.filter { $0.startDate >= startDate && $0.startDate < endDate }
+    }
+
+    func workoutAuthorizationStatus() async -> HealthKitPermissionStatus {
+        guard isHealthDataAvailable else { return .unavailable }
+        return workoutAuthStatus
+    }
+
+    func requestWorkoutAuthorization() async throws -> HealthKitPermissionStatus {
+        requestWorkoutAuthCallCount += 1
+        if shouldThrowOnWorkoutRequest {
+            throw NSError(domain: "com.ferrandini.hydro.tests", code: 2, userInfo: [NSLocalizedDescriptionKey: "HealthKit workout mock error"])
+        }
+        if let requestedWorkoutAuthStatus {
+            workoutAuthStatus = requestedWorkoutAuthStatus
+        }
+        return await workoutAuthorizationStatus()
+    }
+
+    func fetchWorkouts(from startDate: Date, to endDate: Date) async throws -> [WorkoutActivitySample] {
+        fetchWorkoutsCallCount += 1
+        if shouldThrowOnWorkoutFetch {
+            throw NSError(domain: "com.ferrandini.hydro.tests", code: 3, userInfo: [NSLocalizedDescriptionKey: "HealthKit workout fetch error"])
+        }
+        return workouts.filter { $0.startDate >= startDate && $0.startDate < endDate }
     }
 }
 

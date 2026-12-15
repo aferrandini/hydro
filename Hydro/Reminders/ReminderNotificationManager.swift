@@ -173,8 +173,11 @@ final class ReminderNotificationManager: NSObject, ObservableObject {
         let todaySamples = samples.filter { calendar.isDate($0.timestamp, inSameDayAs: now) }
         let habitProfile = HabitLearningEngine.analyze(logs: samples, referenceDate: now, calendar: calendar)
 
-        let storedGoal = defaults.double(forKey: "dailyGoalMl")
-        let dailyGoalMl = storedGoal > 0 ? storedGoal : 2000.0
+        let dailyGoalMl = HydroWidgetStore.effectiveDailyGoalMl(
+            userDefaults: defaults,
+            referenceDate: now,
+            calendar: calendar
+        )
         let dispatchesToday = ReminderPreferencesStore.dispatchesToday(
             referenceDate: now,
             calendar: calendar,

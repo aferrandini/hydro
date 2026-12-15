@@ -145,6 +145,13 @@ enum HydroWidgetStore {
     static let dailyGoalKey = "dailyGoalMl"
     static let startHourKey = "reminderStartHour"
     static let endHourKey = "reminderEndHour"
+    static let adaptiveWorkoutEnabledKey = "hydro.adaptiveGoal.workoutEnabled.v1"
+    static let adaptiveWeatherEnabledKey = "hydro.adaptiveGoal.weatherEnabled.v1"
+    static let adaptiveAutoApplyKey = "hydro.adaptiveGoal.autoApply.v1"
+    static let adaptiveAppliedMlKey = "hydro.adaptiveGoal.appliedMl.v1"
+    static let adaptiveAppliedDateKey = "hydro.adaptiveGoal.appliedDate.v1"
+    static let adaptiveDismissedDateKey = "hydro.adaptiveGoal.dismissedDate.v1"
+    static let adaptiveWeatherCacheKey = "hydro.adaptiveGoal.weatherCache.v1"
     private static let migrationFlagKey = "hydro.sharedPreferences.migrated.v1"
     private static let lastReloadTimestampKey = "hydro.widget.lastReloadTimestamp.v1"
 
@@ -168,7 +175,13 @@ enum HydroWidgetStore {
         "hydro.watchsync.pendingOps.v1",
         "hydro.healthkit.enabled.v1",
         "hydro.healthkit.ledger.v1",
-        "hydro.healthkit.lastSyncDate.v1"
+        "hydro.healthkit.lastSyncDate.v1",
+        "hydro.adaptiveGoal.workoutEnabled.v1",
+        "hydro.adaptiveGoal.weatherEnabled.v1",
+        "hydro.adaptiveGoal.autoApply.v1",
+        "hydro.adaptiveGoal.appliedMl.v1",
+        "hydro.adaptiveGoal.appliedDate.v1",
+        "hydro.adaptiveGoal.dismissedDate.v1"
     ]
 
     static func sharedDefaults(suiteName: String = appGroupID) -> UserDefaults {
@@ -198,8 +211,8 @@ enum HydroWidgetStore {
         }
     }
 
-    /// Reads the active daily goal from App Group defaults (falling back to `.standard` or 2000 ml).
-    static func effectiveDailyGoalMl(userDefaults: UserDefaults? = nil) -> Double {
+    /// Reads the unadjusted user-configured base daily goal from App Group defaults (falling back to `.standard` or 2000 ml).
+    static func baseDailyGoalMl(userDefaults: UserDefaults? = nil) -> Double {
         let defaults = userDefaults ?? sharedDefaults()
         let stored = defaults.double(forKey: dailyGoalKey)
         if stored >= HydrationCalculator.minDailyGoalMl && stored <= HydrationCalculator.maxDailyGoalMl {
@@ -210,6 +223,29 @@ enum HydroWidgetStore {
             return standardStored
         }
         return 2000.0
+    }
+
+    /// Reads the effective daily goal for `referenceDate`, adding any active adaptive goal boost applied today
+    /// while capping the result at `HydrationCalculator.maxDailyGoalMl` (`5,000 ml`).
+    static func effectiveDailyGoalMl(
+        userDefaults: UserDefaults? = nil,
+        referenceDate: Date = .now,
+        calendar: Calendar = .current
+    ) -> Double {
+        let defaults = userDefaults ?? sharedDefaults()
+        let baseGoal = baseDailyGoalMl(userDefaults: defaults)
+        let appliedMl = defaults.double(forKey: adaptiveAppliedMlKey)
+        guard appliedMl.isFinite,
+              appliedMl > 0,
+              let appliedDate = defaults.object(forKey: adaptiveAppliedDateKey) as? Date,
+              calendar.isDate(appliedDate, inSameDayAs: referenceDate) else {
+            return baseGoal
+        }
+        let cappedBoost = min(appliedMl, 1000.0)
+        return min(
+            HydrationCalculator.maxDailyGoalMl,
+            max(HydrationCalculator.minDailyGoalMl, baseGoal + cappedBoost)
+        )
     }
 
     /// Reads the active hydration window hours from App Group defaults.

@@ -11,6 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.5.0] - 2026-12-15
+
+### Added
+- **Opt-In Adaptive Daily Goal by Workouts & Weather (`AdaptiveGoalEngine`, `WeatherContextService`, `AdaptiveGoalCoordinator`, Backlog P3)**:
+  - Added pure deterministic `Hydro/Intelligence/AdaptiveGoalEngine.swift` (`WorkoutActivitySample`, `DailyWeatherSnapshot`, `AdaptiveGoalConfig`, `AdaptiveDailyGoalState`, `AdaptiveGoalEvaluation`): calculates `50 ml`-rounded supplements (~`400 ml/h` baseline workouts scaling up to `1.25x` above `7 kcal/min`; `<25 / 25..<30 / 30..<35 / >=35 °C` heat tiers plus `+100 ml` when `>= 26 °C` & humidity `>= 70%`), enforces a `+1,000 ml` combined daily cap and `5,000 ml` global cap, and resets automatically at calendar midnight `00:00`.
+  - Extended `Hydro/HealthKit/HealthKitService.swift` (`HealthKitClientProtocol` workout authorization/fetch via `HKWorkoutType` & `totalEnergyBurned` in `SystemHealthKitClient` / `NoopHealthKitClient`) and added `Hydro/Intelligence/WeatherContextService.swift` (`WeatherClientProtocol`, `SystemWeatherClient` using `WeatherKit` + `CoreLocation` `kCLLocationAccuracyKilometer`, `NoopWeatherClient`) with strict opt-in (zero prompts on launch) and graceful offline/denied fallback.
+  - Added `Hydro/Intelligence/AdaptiveGoalCoordinator.swift` (60-minute `hydro.adaptiveGoal.weatherCache.v1` cache, Apply/Dismiss/Auto-Apply actions), updated `Hydro/WidgetShared/HydroWidgetData.swift` (`sharedPreferenceKeys` + `baseDailyGoalMl` / `effectiveDailyGoalMl(referenceDate:)`), and wired `effectiveDailyGoalMl` across `ContentView.swift`, `HydrationInsightCard.swift`, `ReminderNotificationManager.swift`, `HydroWidget`, Siri `AppIntents`, and `HydroApp.swift` without mutating the user's base `dailyGoalMl`.
+  - Added `Hydro/Views/AdaptiveGoalSettingsView.swift` (linked under `Intelligence` in `SettingsView.swift`), `com.apple.developer.weatherkit` in `Hydro/Hydro.entitlements`, bilingual `NSLocationWhenInUseUsageDescription` in `Info.plist` / `InfoPlist.strings`, 37 `en`+`es` catalog entries (`442` total entries in `Hydro/Localizable.xcstrings`), and `HydroTests/AdaptiveGoalEngineTests.swift` (`MockWeatherClient` + 7 P3 tests; `109/109` passing tests across `19` suites).
+
+---
+
 ## [1.4.0] - 2026-12-12
 
 ### Added
