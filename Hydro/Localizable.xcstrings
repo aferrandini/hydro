@@ -1448,19 +1448,19 @@
         }
       }
     },
-    "Adds a 250 ml glass of water from your Apple Watch Smart Stack.": {
+    "Adds a 250 ml glass of water from the Smart Stack.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adds a 250 ml glass of water from your Apple Watch Smart Stack."
+            "value": "Adds a 250 ml glass of water from the Smart Stack."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añade un vaso de 250 ml de agua desde la pila inteligente del Apple Watch."
+            "value": "Añade un vaso de 250 ml de agua desde la pila inteligente."
           }
         }
       }

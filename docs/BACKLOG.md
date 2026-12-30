@@ -1,7 +1,7 @@
 # Backlog Priorizado Post-2.0 — Hydro
 
-**Fecha:** 2026-12-15  
-**Línea base:** Hydro `1.7.0` (Build 8) — Fases 0–7 + P1–P5 (`123/123` tests en `21` suites; targets `Hydro`, `HydroWatch`, `HydroWidget`, `HydroWatchWidget`, `HydroTests`)  
+**Fecha:** 2026-12-30  
+**Línea base:** Hydro `1.7.1` (Build 9) — Fases 0–7 + P1–P5 (`123/123` tests en `21` suites; targets `Hydro`, `HydroWatch`, `HydroWidget`, `HydroWatchWidget`, `HydroTests`)  
 **Documento relacionado:** [PROJECT_STATUS.md](../PROJECT_STATUS.md) · [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ---

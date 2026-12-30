@@ -1,7 +1,7 @@
 # Estado del Proyecto — Hydro 2.0
 
-**Última actualización:** 2026-12-15  
-**Versión actual en código:** 1.7.0 (Build 8) — Fases 0–7 + Backlog P1–P5 completados y verificados  
+**Última actualización:** 2026-12-30  
+**Versión actual en código:** 1.7.1 (Build 9) — Fases 0–7 + Backlog P1–P5 completados y verificados  
 **Fase activa:** Fase 7 — Auditoría Final y QA (Completada; pendiente únicamente validación manual en dispositivo físico)  
 **Documento de referencia:** [PROJECT_AUDIT.md](file:///Users/aferrandini/Downloads/Test/PROJECT_AUDIT.md) · [HYDRO_2_FINAL_REPORT.md](file:///Users/aferrandini/Downloads/Test/HYDRO_2_FINAL_REPORT.md)
 

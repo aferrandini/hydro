@@ -109,7 +109,7 @@ enum WatchWidgetExecutor {
 @available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
 struct LogWatch250MlIntent: AppIntent {
     static let title: LocalizedStringResource = LocalizedStringResource("Log 250 ml from Watch")
-    static let description = IntentDescription(LocalizedStringResource("Adds a 250 ml glass of water from your Apple Watch Smart Stack."))
+    static let description = IntentDescription(LocalizedStringResource("Adds a 250 ml glass of water from the Smart Stack."))
     static let openAppWhenRun: Bool = false
 
     @MainActor

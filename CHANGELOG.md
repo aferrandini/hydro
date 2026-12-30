@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.7.1] - 2026-12-30
+
+### Fixed
+- **App Store Connect `ITMS-90626` (`HydroWatchIntents.swift`, `Localizable.xcstrings`)**: Removed `"Apple Watch"` from `LogWatch250MlIntent.description` (`"Adds a 250 ml glass of water from the Smart Stack."` / `"Añade un vaso de 250 ml de agua desde la pila inteligente."`) so App Store validation no longer rejects the App Intent description for containing `"apple"`.
+
+---
+
 ## [1.7.0] - 2026-12-15
 
 ### Added
