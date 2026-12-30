@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hydro — Registro de hidratación para iPhone y Apple Watch</title>
-  <meta name="description" content="Hydro es una app nativa y 100% privada para seguir tu hidratación diaria en iOS 17+ y watchOS 10+, con widgets interactivos, Siri, Apple Watch y Salud de Apple.">
+  <title>Hydro — Seguimiento de hidratación para iPhone, iPad y Apple Watch</title>
+  <meta name="description" content="Hydro es una app nativa y privada para seguir tu hidratación diaria en iOS 17+ y watchOS 10+, con unidades ml/L y fl oz, widgets en StandBy, Siri, Apple Watch, Salud de Apple, objetivo adaptativo e iCloud opcional.">
   <style>
     :root {
       --bg: #f6f9fc;
@@ -56,9 +56,19 @@
       font-size: 2.1rem;
       letter-spacing: -0.02em;
     }
+    .version-pill {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
     .hero p {
       margin: 0 auto 22px;
-      max-width: 560px;
+      max-width: 600px;
       color: var(--muted);
       font-size: 1.05rem;
     }
@@ -122,7 +132,8 @@
     <section class="hero">
       <img src="./assets/app-icon.png" alt="Hydro App Icon">
       <h1>Hydro</h1>
-      <p>Seguimiento diario de hidratación para iPhone y Apple Watch. Rápido, inteligente y 100% privado en tu dispositivo.<br><em>Daily hydration tracking for iPhone and Apple Watch. Fast, smart, and 100% on-device.</em></p>
+      <div class="version-pill">v1.7.0 · iOS 17+ &amp; watchOS 10+</div>
+      <p>Seguimiento diario de hidratación para iPhone, iPad y Apple Watch. Rápido, inteligente y privado por defecto.<br><em>Daily hydration tracking for iPhone, iPad, and Apple Watch. Fast, smart, and privacy-first.</em></p>
       <div class="actions">
         <a class="btn btn-primary" href="./privacy.html">Política de Privacidad / Privacy Policy</a>
         <a class="btn btn-secondary" href="./support.html">Soporte / Support</a>
@@ -131,21 +142,25 @@
 
     <section class="grid">
       <div class="card">
-        <h2>Registro en un toque</h2>
-        <p>Recipientes personalizables, entrada rápida, edición retroactiva y deshacer seguro.</p>
+        <h2>Registro en un toque y unidades duales</h2>
+        <p>Recipientes personalizables sincronizados con Apple Watch, edición retroactiva, deshacer seguro y soporte automático o manual para <strong>ml / L</strong> y <strong>fl oz US</strong>.</p>
       </div>
       <div class="card">
-        <h2>Inteligencia local</h2>
-        <p>Ritmo en tiempo real, horas pico y previsión tranquila sin enviar datos a la nube.</p>
+        <h2>Inteligencia local y meta adaptativa</h2>
+        <p>Anillo líquido animado, ritmo en tiempo real, horas pico y ajuste diario opcional según entrenamientos (Apple Health) y clima local (WeatherKit).</p>
       </div>
       <div class="card">
-        <h2>Ecosistema Apple</h2>
-        <p>Widgets interactivos, Siri y Atajos, Apple Watch con cola offline y Salud de Apple opcional.</p>
+        <h2>Ecosistema Apple completo</h2>
+        <p>Widgets interactivos y StandBy/Night Mode, Siri y Atajos en español e inglés, complicaciones de Apple Watch y tarjeta interactiva (+250 ml) en la Pila Inteligente.</p>
+      </div>
+      <div class="card">
+        <h2>Privacidad, iCloud y copias</h2>
+        <p>Almacenamiento local con SwiftData y cero analíticas. Sincronización privada opcional en iCloud (CloudKit), exportación CSV/JSON y restauración JSON sin duplicados.</p>
       </div>
     </section>
 
     <footer>
-      <p><a href="./privacy.html">Privacidad / Privacy</a> · <a href="./support.html">Soporte / Support</a> · <a href="https://github.com/aferrandini/hydro">GitHub</a></p>
+      <p>Hydro v1.7.0 · <a href="./privacy.html">Privacidad / Privacy</a> · <a href="./support.html">Soporte / Support</a> · <a href="https://github.com/aferrandini/hydro">GitHub</a></p>
     </footer>
   </div>
 </body>

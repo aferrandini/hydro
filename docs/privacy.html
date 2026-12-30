@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Política de Privacidad / Privacy Policy — Hydro</title>
-  <meta name="description" content="Política de Privacidad de Hydro para iOS y watchOS. Almacenamiento 100% local en tu dispositivo, sin analíticas ni servidores externos.">
+  <meta name="description" content="Política de Privacidad de Hydro v1.7.0 para iOS y watchOS. Almacenamiento local primero, sin analíticas ni servidores propios; integraciones opcionales con Salud de Apple, WeatherKit e iCloud privado.">
   <style>
     :root {
       --bg: #f6f9fc;
@@ -158,7 +158,7 @@
         <img src="./assets/app-icon.png" alt="Hydro App Icon">
         <div>
           <h1>Hydro</h1>
-          <span>iOS 17+ &amp; watchOS 10+</span>
+          <span>v1.7.0 · iOS 17+ &amp; watchOS 10+</span>
         </div>
       </a>
       <nav>
@@ -176,79 +176,97 @@
     </div>
 
     <section id="es" class="card" lang="es">
-      <div class="badge">100% en tu dispositivo · Cero recopilación de datos</div>
+      <div class="badge">Privacidad por defecto · Cero analíticas ni servidores propios</div>
       <h2>Política de Privacidad — Hydro</h2>
-      <p><strong>Fecha de entrada en vigor:</strong> 9 de diciembre de 2026</p>
+      <p><strong>Última actualización:</strong> 30 de diciembre de 2026 (Hydro v1.7.0)</p>
 
       <h3>1. Resumen</h3>
-      <p><strong>Hydro</strong> es una aplicación personal de seguimiento de hidratación para iOS y watchOS diseñada para funcionar íntegramente en tu dispositivo.</p>
+      <p><strong>Hydro</strong> es una aplicación personal de seguimiento de hidratación para iPhone, iPad y Apple Watch diseñada bajo un enfoque <em>local-first</em> y de máxima privacidad. Todas las integraciones con servicios del sistema son estrictamente <strong>opcionales</strong> y permanecen desactivadas por defecto.</p>
 
       <h3>2. Datos que recopilamos</h3>
-      <p><strong>No recopilamos, transmitimos, vendemos ni compartimos ningún dato personal.</strong> Hydro no utiliza cuentas de usuario, servidores externos, redes publicitarias ni herramientas de analítica de terceros.</p>
+      <p><strong>El desarrollador no recopila, transmite, vende ni comparte ningún dato personal.</strong> Hydro no utiliza cuentas de usuario propias, servidores externos, redes publicitarias, rastreo (IDFA) ni herramientas de analítica de terceros.</p>
 
-      <h3>3. Almacenamiento local</h3>
-      <p>Tus registros de agua, objetivos diarios, recipientes personalizados y preferencias de recordatorios se guardan exclusivamente en tu dispositivo mediante Apple <strong>SwiftData</strong> y el contenedor local <strong>App Group</strong> (<code>group.com.ferrandini.hydro.app</code>) para mantener sincronizada la app de iPhone con los widgets de pantalla y los atajos de Siri.</p>
-      <p>Si utilizas la aplicación complementaria de <strong>Apple Watch</strong>, la sincronización se realiza de forma directa y privada entre tu iPhone y tu Apple Watch emparejados mediante el framework <strong>WatchConnectivity</strong> de Apple.</p>
+      <h3>3. Almacenamiento local y ecosistema Apple</h3>
+      <p>Tus registros de agua (almacenados siempre en mililitros exactos independientemente de si eliges visualizar <code>ml / L</code> o <code>fl oz</code>), objetivos diarios, recipientes personalizados y preferencias se guardan localmente mediante Apple <strong>SwiftData</strong> y el contenedor <strong>App Group</strong> (<code>group.com.ferrandini.hydro.app</code>) para mantener sincronizada la app con los widgets (incluidos StandBy y pantalla de bloqueo) y los atajos de Siri.</p>
+      <p>Si utilizas la app de <strong>Apple Watch</strong> y sus complicaciones o Pila Inteligente, la sincronización entre tus dispositivos emparejados se realiza de forma directa y privada mediante <strong>WatchConnectivity</strong>.</p>
 
-      <h3>4. Salud de Apple (HealthKit)</h3>
-      <p>La integración con Salud de Apple es completamente <strong>opcional</strong> y permanece desactivada por defecto. Si decides activarla en <em>Ajustes → Integraciones → Salud de Apple</em>, Hydro solicitará permiso únicamente para el tipo <strong>Agua ingerida</strong> (<code>dietaryWater</code>) con el fin de:</p>
+      <h3>4. Salud de Apple (HealthKit) — Opcional</h3>
+      <p>La integración con Salud de Apple está desactivada por defecto y solicita permisos únicamente cuando la activas de forma explícita:</p>
       <ul>
-        <li>Guardar en Salud de Apple los registros de agua añadidos en Hydro.</li>
-        <li>Leer los registros de agua de otras aplicaciones en Salud de Apple para evitar duplicados y reflejar tu ingesta diaria real.</li>
+        <li><strong>Agua ingerida (<code>dietaryWater</code>):</strong> en <em>Ajustes → Integraciones → Salud de Apple</em>, Hydro puede guardar tus tomas registradas en Salud y leer las de otras apps para evitar duplicados y mostrar tu ingesta diaria real.</li>
+        <li><strong>Entrenamientos y energía activa (<code>HKWorkoutType</code> / <code>activeEnergyBurned</code>):</strong> en <em>Ajustes → Inteligencia → Objetivo diario adaptativo</em>, si activas el <em>Ajuste por entrenamiento</em>, Hydro solicita permiso de <strong>solo lectura</strong> para calcular localmente un suplemento diario estimado.</li>
       </ul>
-      <p>Hydro nunca utiliza datos de Salud de Apple para publicidad, marketing o minería de datos, y jamás los envía fuera de tu dispositivo. Puedes modificar o revocar estos permisos en cualquier momento desde la app <strong>Salud</strong> o en <strong>Ajustes de iOS</strong>.</p>
+      <p>Hydro nunca utiliza datos de Salud de Apple para publicidad, marketing o minería de datos, y jamás los envía fuera de tu dispositivo. Puedes revocar estos permisos en cualquier momento desde la app <strong>Salud</strong> o en <strong>Ajustes de iOS</strong>.</p>
 
-      <h3>5. Notificaciones y actualización en segundo plano</h3>
-      <p>Si activas los recordatorios de hidratación, las notificaciones se calculan y programan localmente en tu dispositivo (incluyendo la tarea local en segundo plano <code>BGAppRefreshTask</code>). No se utilizan servidores de notificaciones push.</p>
+      <h3>5. Ubicación aproximada y clima (WeatherKit) — Opcional</h3>
+      <p>Si decides activar <em>Ajustes → Inteligencia → Objetivo diario adaptativo → Ajuste por clima</em>, Hydro solicita acceso a tu ubicación <strong>mientras usas la app</strong> con precisión aproximada de kilómetro (<code>kCLLocationAccuracyKilometer</code>) únicamente para consultar la temperatura y humedad local mediante el servicio <strong>WeatherKit</strong> de Apple y cachear el resultado localmente durante 60 minutos. Tus coordenadas no se almacenan de forma permanente ni se envían a servidores propios ni de terceros.</p>
 
-      <h3>6. Eliminación de datos</h3>
-      <p>Puedes eliminar registros individuales en cualquier momento, borrar todo el historial desde <strong>Ajustes → Gestión de datos → Borrar todos los datos</strong>, o desinstalar la aplicación para eliminar todos los datos locales.</p>
+      <h3>6. Sincronización en iCloud (CloudKit) — Opcional</h3>
+      <p>Por defecto, la sincronización con iCloud está <strong>desactivada</strong>. Si decides habilitarla en <em>Ajustes → iCloud y copias</em>, Hydro sincroniza tus registros de agua y recipientes personalizados entre tus dispositivos Apple utilizando exclusivamente tu <strong>base de datos privada y cifrada de Apple iCloud</strong> (<code>iCloud.com.ferrandini.hydro.app</code>). El desarrollador no tiene acceso a esos datos. Si iCloud no está disponible, Hydro sigue operando con total normalidad sobre la base local sin pérdida de datos.</p>
 
-      <h3>7. Aviso de bienestar</h3>
+      <h3>7. Exportación y copias de seguridad (CSV / JSON)</h3>
+      <p>Desde <em>Ajustes → iCloud y copias</em> puedes exportar manualmente tu historial en formato <strong>CSV (RFC 4180)</strong> o <strong>JSON</strong> y restaurar copias JSON sin duplicados mediante las hojas nativas del sistema (<em>Archivos</em> / menú compartir). Estos archivos permanecen bajo tu control exclusivo.</p>
+
+      <h3>8. Notificaciones y actualización en segundo plano</h3>
+      <p>Los recordatorios inteligentes y manuales se calculan y programan localmente con <strong>UserNotifications</strong> y la tarea local <code>BGAppRefreshTask</code> (<code>com.ferrandini.hydro.app.reminder-refresh</code>). Hydro no utiliza servidores de notificaciones push. El modo en segundo plano <code>remote-notification</code> se declara únicamente para recibir avisos silenciosos de cambios en tu base privada de CloudKit si activas iCloud Sync.</p>
+
+      <h3>9. Eliminación de datos</h3>
+      <p>Puedes editar o eliminar registros individuales en cualquier momento, borrar todo el historial local desde <strong>Ajustes → Gestión de datos → Borrar todos los datos</strong>, o desinstalar la aplicación. Si activaste iCloud Sync, también puedes gestionar los datos de la app desde <strong>Ajustes de iOS → Apple ID → iCloud</strong>.</p>
+
+      <h3>10. Aviso de bienestar</h3>
       <p>Hydro es una herramienta de seguimiento personal de hidratación y bienestar general. No es un dispositivo médico ni ofrece diagnóstico, tratamiento o consejo médico.</p>
 
-      <h3>8. Contacto</h3>
+      <h3>11. Contacto</h3>
       <p>Para cualquier consulta sobre privacidad, puedes abrir una incidencia en <a href="https://github.com/aferrandini/hydro/issues">github.com/aferrandini/hydro/issues</a>.</p>
     </section>
 
     <section id="en" class="card" lang="en">
-      <div class="badge">100% On-Device · Zero Data Collection</div>
+      <div class="badge">Privacy by Default · Zero Analytics or Developer Servers</div>
       <h2>Privacy Policy — Hydro</h2>
-      <p><strong>Effective Date:</strong> December 9, 2026</p>
+      <p><strong>Last Updated:</strong> December 30, 2026 (Hydro v1.7.0)</p>
 
       <h3>1. Overview</h3>
-      <p><strong>Hydro</strong> is a personal hydration tracking application for iOS and watchOS built to operate 100% on your device.</p>
+      <p><strong>Hydro</strong> is a personal hydration tracking app for iPhone, iPad, and Apple Watch designed with a <em>local-first</em>, privacy-focused architecture. Every system integration is strictly <strong>opt-in</strong> and disabled by default.</p>
 
       <h3>2. Data We Collect</h3>
-      <p>We do <strong>not</strong> collect, transmit, sell, or share any personal data. Hydro does not use user accounts, external servers, advertising SDKs, or third-party analytics.</p>
+      <p>The developer does <strong>not</strong> collect, transmit, sell, or share any personal data. Hydro does not use developer accounts, external servers, advertising SDKs, tracking (IDFA), or third-party analytics.</p>
 
-      <h3>3. Local Data Storage</h3>
-      <p>Your hydration logs, daily goals, custom containers, and reminder preferences are stored exclusively on your device using Apple <strong>SwiftData</strong> and local <strong>App Group</strong> storage (<code>group.com.ferrandini.hydro.app</code>) so the iPhone app, Home &amp; Lock Screen Widgets, and Siri Shortcuts stay in sync.</p>
-      <p>If you use the <strong>Apple Watch</strong> companion app, data is transferred directly between your paired iPhone and Apple Watch via Apple's <strong>WatchConnectivity</strong> framework.</p>
+      <h3>3. Local Storage &amp; Apple Ecosystem</h3>
+      <p>Your hydration logs (always stored canonically in milliliters regardless of whether you display <code>ml / L</code> or <code>fl oz</code>), daily goals, custom containers, and preferences are saved locally using Apple <strong>SwiftData</strong> and local <strong>App Group</strong> storage (<code>group.com.ferrandini.hydro.app</code>) to keep the app, Home/Lock Screen &amp; StandBy widgets, and Siri Shortcuts in sync.</p>
+      <p>If you use the <strong>Apple Watch</strong> companion app, complications, or Smart Stack widget, data transfers directly and privately between your paired devices via Apple's <strong>WatchConnectivity</strong> framework.</p>
 
-      <h3>4. Apple Health (HealthKit)</h3>
-      <p>Apple Health integration is strictly <strong>opt-in</strong> and disabled by default. If you choose to enable it under <em>Settings → Integrations → Apple Health</em>, Hydro requests permission only for <strong>Dietary Water</strong> (<code>dietaryWater</code>) in order to:</p>
+      <h3>4. Apple Health (HealthKit) — Opt-In</h3>
+      <p>Apple Health integration is disabled by default and requests access only when you explicitly enable it:</p>
       <ul>
-        <li>Save the water intake you log in Hydro to Apple Health.</li>
-        <li>Read water intake recorded by other apps in Apple Health to display an accurate daily total without duplicates.</li>
+        <li><strong>Dietary Water (<code>dietaryWater</code>):</strong> under <em>Settings → Integrations → Apple Health</em>, Hydro can write logs you add to Apple Health and read entries from other apps to reflect an accurate daily total without duplicates.</li>
+        <li><strong>Workouts &amp; Active Energy (<code>HKWorkoutType</code> / <code>activeEnergyBurned</code>):</strong> under <em>Settings → Intelligence → Adaptive Daily Goal</em>, enabling <em>Workout Adjustment</em> requests <strong>read-only</strong> workout access solely to calculate an optional daily hydration boost on your device.</li>
       </ul>
       <p>Hydro never uses HealthKit data for advertising, marketing, or data mining, and never transmits HealthKit data outside your device. You can revoke permissions at any time in the iOS <strong>Health</strong> app or <strong>iOS Settings</strong>.</p>
 
-      <h3>5. Notifications &amp; Background Refresh</h3>
-      <p>If you enable hydration reminders, all notifications are scheduled locally on your device (including local <code>BGAppRefreshTask</code> re-evaluation). No remote push notification servers are used.</p>
+      <h3>5. Approximate Location &amp; Weather (WeatherKit) — Opt-In</h3>
+      <p>If you explicitly enable <em>Settings → Intelligence → Adaptive Daily Goal → Weather Adjustment</em>, Hydro requests <strong>When In Use</strong> approximate location access (<code>kCLLocationAccuracyKilometer</code>) solely to query local temperature and humidity through Apple's <strong>WeatherKit</strong> service and caches the snapshot locally for 60 minutes. Your location is never permanently stored or sent to developer or third-party servers.</p>
 
-      <h3>6. Data Deletion</h3>
-      <p>You can delete individual entries at any time, erase all stored hydration logs from <strong>Settings → Data Management → Clear All Data</strong>, or uninstall the app.</p>
+      <h3>6. iCloud Sync (CloudKit) — Opt-In</h3>
+      <p>iCloud Sync is <strong>disabled</strong> by default. When enabled under <em>Settings → iCloud &amp; Backups</em>, Hydro syncs your water logs and custom containers across your Apple devices exclusively inside your <strong>private, encrypted Apple iCloud database</strong> (<code>iCloud.com.ferrandini.hydro.app</code>). The developer cannot access this data. If iCloud is unavailable, Hydro safely continues using local SwiftData storage with zero data loss.</p>
 
-      <h3>7. Wellness Disclaimer</h3>
+      <h3>7. Data Export &amp; Backups (CSV / JSON)</h3>
+      <p>From <em>Settings → iCloud &amp; Backups</em>, you can manually export your history as <strong>RFC 4180 CSV</strong> or <strong>JSON</strong> and restore JSON backups via duplicate-free merge using standard iOS file/share sheets. All exported files stay strictly under your control.</p>
+
+      <h3>8. Notifications &amp; Background Refresh</h3>
+      <p>Smart and manual reminders are evaluated and scheduled locally using <strong>UserNotifications</strong> and local <code>BGAppRefreshTask</code> refresh (<code>com.ferrandini.hydro.app.reminder-refresh</code>). No developer push notification servers are used. The <code>remote-notification</code> background mode is declared solely to support silent CloudKit private-database change notifications when iCloud Sync is enabled.</p>
+
+      <h3>9. Data Deletion</h3>
+      <p>You can edit or delete individual entries at any time, erase all local hydration logs from <strong>Settings → Data Management → Clear All Data</strong>, or uninstall the app. If you enabled iCloud Sync, you can also manage app data under <strong>iOS Settings → Apple ID → iCloud</strong>.</p>
+
+      <h3>10. Wellness Disclaimer</h3>
       <p>Hydro is a general wellness and hydration tracking tool. It is not a medical device and does not provide medical advice, diagnosis, or treatment.</p>
 
-      <h3>8. Contact</h3>
+      <h3>11. Contact</h3>
       <p>If you have questions about this Privacy Policy, please open an issue at <a href="https://github.com/aferrandini/hydro/issues">github.com/aferrandini/hydro/issues</a>.</p>
     </section>
 
     <footer>
-      <p>Hydro · <a href="./index.html">Inicio / Home</a> · <a href="./support.html">Soporte / Support</a> · <a href="https://github.com/aferrandini/hydro">GitHub</a></p>
+      <p>Hydro v1.7.0 · <a href="./index.html">Inicio / Home</a> · <a href="./support.html">Soporte / Support</a> · <a href="https://github.com/aferrandini/hydro">GitHub</a></p>
     </footer>
   </div>
 </body>
